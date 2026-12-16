@@ -77,7 +77,7 @@ html.m-port .gwrap{position:relative;inset:auto;order:2;flex:none;height:98vw;ma
 /* ---------- 2. stats ---------- */
 .stats{position:relative;z-index:3}
 .pin{position:sticky;top:min(0px,calc(100vh - 900*var(--us)));height:calc(900*var(--us));z-index:1}
-.col{position:relative;margin-top:calc(-900*var(--us));height:calc(1341*var(--us))}
+.col{position:relative;margin-top:calc(-900*var(--us));height:calc((511 + var(--n,5)*166)*var(--us))}
 .ph{position:absolute;left:calc(64*var(--us));top:calc(93*var(--us));width:calc(440*var(--us));height:calc(236*var(--us));overflow:hidden;background:#1d3b44}
 .ph i{position:absolute;inset:0;background:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85") 50% 50%/cover no-repeat}
 .big{position:absolute;left:calc(64*var(--us));top:calc(383*var(--us));font-family:var(--anton);font-weight:400;font-size:calc(105*var(--us));line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
@@ -258,13 +258,15 @@ html.m-land .pill{bottom:calc(12*var(--u))}
   const $ = s => D.querySelector(s), $$ = s => Array.from(D.querySelectorAll(s));
   const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
   const RAD = Math.PI / 180;
-  const T0 = performance.now();
+  let T0 = performance.now();
+  const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
 
   const hwrap = $('.hwrap'), hero = $('.hero'), hf = $('.hf'), copy = $('.copy'), gwrap = $('.gwrap'),
         canvas = $('#globe'), ctx = canvas.getContext('2d'), logo = $('.logo'), vnav = $('.vnav'), hz = $('.hz');
-  const heroLines = $$('.hl .ln');
+  let heroLines = $$('.hl .ln');
   const track = $('.track'), scene = $('.scene'), video = $('#clip'), giant = $('.giant'),
-        strip = $('.strip'), kmhEl = $('.kmh b'), cards = $$('.card');
+        strip = $('.strip'), kmhEl = $('.kmh b');
+  let cards = $$('.card');
 
   if (window.CSS && CSS.registerProperty) {
     try { CSS.registerProperty({ name: '--hl', syntax: '<number>', inherits: true, initialValue: '1' }); } catch (e) {}
@@ -274,8 +276,12 @@ html.m-land .pill{bottom:calc(12*var(--u))}
   const SRC_HI = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4';
   const SRC_LO = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4';
   video.muted = true;
-  video.src = H.clientWidth > 900 ? SRC_HI : SRC_LO;
-  try { video.load(); } catch (e) {}
+  let media = {};
+  function setVideo() {
+    const want = H.clientWidth > 900 ? (media.video1080 || SRC_HI) : (media.video720 || SRC_LO);
+    if (media.poster) video.poster = media.poster;
+    if (video.getAttribute('src') !== want) { video.src = want; try { video.load(); } catch (e) {} }
+  }
 
   /* ---------------- globe data ---------------- */
   const DOTS = (() => {
@@ -289,12 +295,13 @@ html.m-land .pill{bottom:calc(12*var(--u))}
   const NDOT = DOTS.length / 3;
   const SX = new Float32Array(NDOT), SY = new Float32Array(NDOT), SR = new Float32Array(NDOT), SB = new Int8Array(NDOT);
   const vec = (lat, lon) => { lat *= RAD; lon *= RAD; const c = Math.cos(lat); return [c * Math.sin(lon), Math.sin(lat), c * Math.cos(lon)]; };
-  const CITIES = [
-    { name: 'Rotterdam', v: vec(51.92, 4.48) },
-    { name: 'Lagos', v: vec(6.45, 3.39) },
-    { name: 'Santos', v: vec(-23.96, -46.33) }
-  ];
-  const ARCS = [[0, 2], [0, 1], [1, 2]].map(([i, j]) => {
+  let CITIES = [], ARCS = [];
+  function buildGlobe(cities, routes) {
+    CITIES = cities.filter(c => c && isFinite(+c.lat) && isFinite(+c.lon))
+      .map(c => ({ name: String(c.name || ''), v: vec(+c.lat, +c.lon) }));
+    ARCS = (routes || []).filter(r => Array.isArray(r) && CITIES[r[0]] && CITIES[r[1]] && r[0] !== r[1]).map(arcPoints);
+  }
+  function arcPoints([i, j]) {
     const a = CITIES[i].v, b = CITIES[j].v;
     const w = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)), sw = Math.sin(w);
     const pts = [];
@@ -304,7 +311,12 @@ html.m-land .pill{bottom:calc(12*var(--u))}
       pts.push([(fa * a[0] + fb * b[0]) * h, (fa * a[1] + fb * b[1]) * h, (fa * a[2] + fb * b[2]) * h]);
     }
     return pts;
-  });
+  }
+  buildGlobe([
+    { name: 'Rotterdam', lat: 51.92, lon: 4.48 },
+    { name: 'Lagos', lat: 6.45, lon: 3.39 },
+    { name: 'Santos', lat: -23.96, lon: -46.33 }
+  ], [[0, 2], [0, 1], [1, 2]]);
   const TILT = 9 * RAD, cT = Math.cos(TILT), sT = Math.sin(TILT);
 
   /* ---------------- layout ---------------- */
@@ -317,6 +329,7 @@ html.m-land .pill{bottom:calc(12*var(--u))}
   const setVar = (el, k, v) => el.style.setProperty(k, v);
 
   function layout() {
+    if (!booted) return;
     vw = H.clientWidth; vh = H.clientHeight;
     port = vw <= vh; land = !port && vh < 500; hp = port || land || vw < 768; sticky = !port && !land;
     setCls('m-port', port); setCls('m-land', land); setCls('m-hp', hp); setCls('sticky', sticky);
@@ -325,6 +338,10 @@ html.m-land .pill{bottom:calc(12*var(--u))}
     us = vw / 1440;
     u = land ? vh / 430 : hp ? Math.min(vw / 430, 1.4) : Math.min(vw / 1440, vh / 960);
     setVar(H, '--uc', uc + 'px'); setVar(H, '--us', us + 'px'); setVar(H, '--u', u + 'px');
+
+    /* shrink a big headline when an edited line is wider than its column (stacked layouts) */
+    fitLines($('.hl'), port);
+    fitLines($('.big'), port || land);
 
     /* hero */
     const hft = port ? 0 : Math.max(0, (vh - 900 * uc) / 2);
@@ -366,6 +383,7 @@ html.m-land .pill{bottom:calc(12*var(--u))}
     setVar(scene, '--edge-px', (t + 0.448 * h) + 'px');
     setVar(scene, '--bl', (t + 0.9 * h) + 'px');
     stripW = strip.scrollWidth; giantW = giant.scrollWidth;
+    cards = $$('.card');
     cardOff = cards.map(c => c.offsetLeft + c.parentNode.offsetLeft);
     B = (stripW + 0.45 * vw) / vw * 1.1;
     track.style.height = ((1 + A + B) * vh) + 'px';
@@ -373,6 +391,18 @@ html.m-land .pill{bottom:calc(12*var(--u))}
 
     lastHeroKey = '';
     render(performance.now(), true);
+  }
+
+  function fitLines(box, on) {
+    if (!box) return;
+    box.style.fontSize = '';
+    if (!on) return;
+    const avail = box.clientWidth;
+    let need = 0;
+    box.querySelectorAll('.ln').forEach(l => { need = Math.max(need, l.scrollWidth); });
+    if (avail > 0 && need > avail) {
+      box.style.fontSize = (parseFloat(getComputedStyle(box).fontSize) * avail / need * 0.98) + 'px';
+    }
   }
 
   /* ---------------- globe drawing ---------------- */
@@ -642,6 +672,7 @@ html.m-land .pill{bottom:calc(12*var(--u))}
   }
 
   const canAnimate = !RM && typeof Element.prototype.animate === 'function';
+  function startIntro() {
   if (canAnimate) {
     fadeUp(logo, 8, 700, 0);
     $$('.vnav li').forEach((li, i) => fadeUp(li, 8, 700, 70 + i * 70));
@@ -658,15 +689,17 @@ html.m-land .pill{bottom:calc(12*var(--u))}
     $$('.ent,.rv').forEach(done);
     introDone = true;
   }
+  startStats();
+  }
 
   /* ---------------- stats reveals ---------------- */
-  const THIN = ' ';
-  function fmt(el, v) {
-    const dec = +el.dataset.dec, suf = el.dataset.suf || '';
+  const THIN = '\u2009';
+  function fmtNum(v, dec, pre, suf) {
     let s = dec ? v.toFixed(dec) : String(Math.round(v));
-    if (!dec) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, THIN);
-    return s + suf;
+    s = s.replace(/^(-?\d+)/, m => m.replace(/\B(?=(\d{3})+(?!\d))/g, THIN));
+    return (pre || '') + s + (suf || '');
   }
+  function fmt(el, v) { return fmtNum(v, +el.dataset.dec || 0, el.dataset.pre, el.dataset.suf); }
   function countUp(el, delay) {
     const to = +el.dataset.to;
     setTimeout(() => {
@@ -686,6 +719,7 @@ html.m-land .pill{bottom:calc(12*var(--u))}
     o.observe(el);
   }
 
+  function startStats() {
   if (canAnimate && 'IntersectionObserver' in window) {
     const ph = $('.ph'), img = $('.ph i'), intro = $('.intro');
     onReach(ph, () => {
@@ -709,6 +743,7 @@ html.m-land .pill{bottom:calc(12*var(--u))}
   } else {
     $$('.rv').forEach(done);
   }
+  }
 
   /* ---------------- anchors ---------------- */
   D.addEventListener('click', ev => {
@@ -724,15 +759,136 @@ html.m-land .pill{bottom:calc(12*var(--u))}
     window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
   });
 
+  /* ---------------- editable content (content.json, edited in admin.html) ---------------- */
+  const ICONS = {
+    plane: '<path d="M19 4C20.4 4 21 5.6 21 7V15L33 22V25L21 21.5V28.5L24.5 31V33.5L19 32L13.5 33.5V31L17 28.5V21.5L5 25V22L17 15V7C17 5.6 17.6 4 19 4Z"/>',
+    ship: '<path d="M5 23H33L29.5 29H8.5Z"/><path d="M10 23V16H19V23"/><path d="M13 16V12H16V16"/><path d="M22 23V18H29V23"/><path d="M4 33.5Q7.75 31 11.5 33.5T19 33.5T26.5 33.5T34 33.5"/>',
+    customs: '<path d="M10 4.5H24L30 10.5V33.5H10Z"/><path d="M24 4.5V10.5H30"/><path d="M14.5 20.5L18 24L25 16.5"/><path d="M14.5 28.5H25.5"/>',
+    warehouse: '<path d="M4 15L19 6L34 15"/><path d="M7 13.5V33H31V13.5"/><path d="M13 33V21H25V33"/><path d="M13 25H25M13 29H25"/>',
+    crane: '<path d="M19 3.5V8"/><path d="M16 8H22V12H16Z"/><path d="M19 12V15.5C19 17.6 22.2 17.6 22.2 15.5"/><path d="M19 18L9.5 25.5M19 18L28.5 25.5"/><path d="M7.5 25.5H30.5V33.5H7.5Z"/><path d="M15 25.5V33.5M23 25.5V33.5"/>',
+    truck: '<path d="M3.5 10.5H23.5V27.5H3.5Z"/><path d="M23.5 15.5H30L34.5 21V27.5H23.5"/><circle cx="10" cy="29" r="3"/><circle cx="28" cy="29" r="3"/>',
+    rail: '<path d="M11 4.5H27C29.5 4.5 31 6 31 8.5V24.5C31 26.5 29.5 28 27.5 28H10.5C8.5 28 7 26.5 7 24.5V8.5C7 6 8.5 4.5 11 4.5Z"/><path d="M7 17H31"/><path d="M12.5 22.5H13.5M24.5 22.5H25.5"/><path d="M12 28L8 34M26 28L30 34M10 31.5H28"/>',
+    box: '<path d="M19 4.5L33 11.5V26.5L19 33.5L5 26.5V11.5Z"/><path d="M5 11.5L19 18.5L33 11.5M19 18.5V33.5"/><path d="M12 8L26 15"/>',
+    globe: '<circle cx="19" cy="19" r="14.5"/><path d="M4.5 19H33.5"/><path d="M19 4.5C23 8.5 25 13.5 25 19S23 29.5 19 33.5C15 29.5 13 24.5 13 19S15 8.5 19 4.5Z"/>',
+    clock: '<circle cx="19" cy="19" r="14.5"/><path d="M19 10V19L25 23"/>',
+    shield: '<path d="M19 4L31 8.5V18C31 25.5 26 30.5 19 34C12 30.5 7 25.5 7 18V8.5Z"/><path d="M13.5 19L17.5 23L25 15"/>',
+    chart: '<path d="M5 33.5H33"/><path d="M9 28V20M16 28V13M23 28V17M30 28V7"/>'
+  };
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const list = v => Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]);
+  const setText = (el, v) => { if (el && v != null) el.textContent = v; };
+  let booted = false, started = false;
+
+  function applyContent(c) {
+    if (!c || typeof c !== 'object') return;
+    const hid = started ? '' : ' ent', rv = started ? '' : ' rv';
+    const m = c.meta || {};
+    if (m.title) D.title = m.title;
+    if (m.description != null) { const md = $('meta[name="description"]'); if (md) md.setAttribute('content', m.description); }
+
+    const nav = c.nav || {}, navA = $$('.vnav a');
+    setText(navA[0], nav.about); setText(navA[1], nav.services);
+
+    const h = c.hero || {};
+    setText($('.over'), h.overline);
+    if (h.headline != null) {
+      $('.hl').innerHTML = list(h.headline).map(l => `<span class="ln${hid}">${esc(l)}</span>`).join('');
+      heroLines = $$('.hl .ln');
+      if (started) { introDone = true; lastHeroKey = ''; }
+    }
+    setText($('.lede'), h.lede);
+    const btns = $$('.btns .btn');
+    setText(btns[0], h.ctaPrimary); setText(btns[1], h.ctaSecondary);
+
+    const g = c.globe;
+    if (g && Array.isArray(g.cities)) buildGlobe(g.cities, g.routes);
+
+    const s = c.stats || {};
+    if (s.photo) $('.ph i').style.backgroundImage = `url("${String(s.photo).replace(/["\\\n]/g, encodeURIComponent)}")`;
+    if (s.photoAlt != null) $('.ph').setAttribute('aria-label', s.photoAlt);
+    if (s.headline != null) $('.big').innerHTML = list(s.headline).map(l => `<span class="ln${rv}">${esc(l)}</span>`).join('');
+    if (s.intro != null) {
+      const intro = $('.intro'), links = intro.querySelector('.links');
+      intro.querySelectorAll('p').forEach(p => p.remove());
+      list(s.intro).forEach(t => { const p = D.createElement('p'); p.textContent = t; intro.insertBefore(p, links); });
+    }
+    const la = $$('.links a');
+    setText(la[0], s.linkServices); setText(la[1], s.linkNetwork);
+    if (Array.isArray(s.items)) {
+      $('.nums').innerHTML = s.items.map(it => {
+        it = it || {};
+        const raw = String(it.value == null ? '' : it.value).trim().replace(/[\s ,]/g, '');
+        const num = parseFloat(raw), count = it.count !== false && raw !== '' && /^-?\d+(\.\d+)?$/.test(raw);
+        const dec = Math.max(0, Math.min(3, parseInt(it.decimals, 10) || 0));
+        const attrs = count ? ` data-to="${num}" data-dec="${dec}" data-pre="${esc(it.prefix)}" data-suf="${esc(it.suffix)}"` : '';
+        const shown = count ? fmtNum(num, dec, it.prefix, it.suffix) : (it.prefix || '') + String(it.value == null ? '' : it.value) + (it.suffix || '');
+        return `<li${rv ? ' class="rv"' : ''}><div class="n"${attrs}>${esc(shown)}</div><div class="c">${esc(it.caption)}</div></li>`;
+      }).join('');
+      $('.stats').style.setProperty('--n', s.items.length);
+    }
+
+    const sv = c.services || {};
+    setText(giant, sv.giant);
+    if (sv.headline != null) {
+      const ls = list(sv.headline);
+      $('.lead h2').innerHTML = ls.map((l, i) => i === ls.length - 1 && ls.length > 1 ? `<span class="b">${esc(l)}</span>` : esc(l)).join('<br>');
+    }
+    if (sv.paragraphs != null) $('.lead .txt').innerHTML = list(sv.paragraphs).map(p => `<p>${esc(p)}</p>`).join('');
+    if (Array.isArray(sv.cards)) {
+      $('.cards').innerHTML = sv.cards.map(cd => {
+        cd = cd || {};
+        return `<article class="card"><svg viewBox="0 0 38 38" aria-hidden="true">${ICONS[cd.icon] || ICONS.box}</svg>` +
+          `<h3>${list(cd.title).map(esc).join('<br>')}</h3><p>${esc(cd.body)}</p></article>`;
+      }).join('');
+    }
+    setText($('.pill'), sv.pill);
+    media = { video1080: sv.video1080, video720: sv.video720, poster: sv.poster };
+    if (booted) setVideo();
+  }
+
+  function loadContent() {
+    if (!window.fetch || location.protocol === 'file:') return Promise.resolve(null);
+    const ctl = window.AbortController ? new AbortController() : null;
+    const to = setTimeout(() => ctl && ctl.abort(), 2500);
+    return fetch('content.json', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined })
+      .then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(c => { clearTimeout(to); return c; });
+  }
+
+  /* live preview from admin.html */
+  let pending = null;
+  if (PREVIEW) {
+    window.addEventListener('message', ev => {
+      if (ev.source !== window.parent) return;
+      if (location.protocol !== 'file:' && ev.origin !== location.origin) return;
+      const d = ev.data;
+      if (!d || d.type !== 'kv-content') return;
+      if (!booted) { pending = d.content; return; }
+      try { applyContent(d.content); } catch (e) { console.error(e); }
+      layout();
+    });
+  }
+
   /* ---------------- boot ---------------- */
+  function boot(c) {
+    if (booted) return;
+    try { applyContent(pending || c); } catch (e) { console.error('content.json', e); }
+    booted = true;
+    setVideo();
+    layout();
+    T0 = performance.now();
+    startIntro();
+    started = true;
+    requestAnimationFrame(frame);
+    if (PREVIEW && window.parent !== window) window.parent.postMessage({ type: 'kv-ready' }, '*');
+  }
   let rz = 0;
   const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   window.addEventListener('load', layout);
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(layout);
-  layout();
-  requestAnimationFrame(frame);
+  loadContent().then(boot, () => boot(null));
 })();
 </script>
 </body>
