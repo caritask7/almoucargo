@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "KV Freight",
+    "description": "KV runs air, ocean, road and customs brokerage as one network under one accountable team."
+  },
+  "nav": {
+    "about": "About",
+    "services": "Services"
+  },
+  "hero": {
+    "overline": "One network",
+    "headline": ["Every leg", "of the", "route"],
+    "lede": "Air, ocean, road and customs brokerage, run as one network under one accountable team.",
+    "ctaPrimary": "Get a quote",
+    "ctaSecondary": "Our services"
+  },
+  "globe": {
+    "cities": [
+      { "name": "Rotterdam", "lat": 51.92, "lon": 4.48 },
+      { "name": "Lagos", "lat": 6.45, "lon": 3.39 },
+      { "name": "Santos", "lat": -23.96, "lon": -46.33 }
+    ],
+    "routes": [[0, 2], [0, 1], [1, 2]]
+  },
+  "stats": {
+    "photo": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85",
+    "photoAlt": "Top-down view of a container port",
+    "headline": ["We move", "freight.", "We own", "the outcome."],
+    "intro": [
+      "With every service under one roof, your supply chain moves the way your business demands.",
+      "From ocean to air, road to rail, we bring together global reach, local expertise and technology-driven solutions to keep your cargo moving."
+    ],
+    "linkServices": "Our services",
+    "linkNetwork": "Our network",
+    "items": [
+      { "value": "2500", "count": true, "decimals": 0, "prefix": "", "suffix": "+", "caption": "Shipments per month" },
+      { "value": "98.2", "count": true, "decimals": 1, "prefix": "", "suffix": "%", "caption": "On-time delivery rate" },
+      { "value": "8", "count": true, "decimals": 0, "prefix": "", "suffix": "+", "caption": "Years in operation" },
+      { "value": "60", "count": true, "decimals": 0, "prefix": "", "suffix": "+", "caption": "Countries on our network" },
+      { "value": "24/7", "count": false, "decimals": 0, "prefix": "", "suffix": "", "caption": "Live shipment tracking" }
+    ]
+  },
+  "services": {
+    "giant": "Our services",
+    "headline": ["Everything your", "freight needs.", "Under one group."],
+    "paragraphs": [
+      "From air to sea, from customs clearance to the last mile, we bring decades of practice to every freight discipline.",
+      "One integrated network means one partner, one point of contact and full visibility from origin to destination."
+    ],
+    "cards": [
+      { "icon": "plane", "title": ["Air", "freight"], "body": "Express, priority and deferred options across global lanes, booked and tracked end to end." },
+      { "icon": "ship", "title": ["Ocean", "freight"], "body": "FCL and LCL sailings on every major trade lane, with carrier choice based on cost and transit time." },
+      { "icon": "customs", "title": ["Customs", "brokerage"], "body": "Licensed in-house brokers for classification, duties and inspections, so goods clear first time." },
+      { "icon": "warehouse", "title": ["Warehousing", "and 3PL"], "body": "Bonded and general storage, pick and pack, and distribution that plugs straight into transport." },
+      { "icon": "crane", "title": ["Project", "cargo"], "body": "Oversized and heavy-lift moves, engineered, permitted and escorted from factory to foundation." }
+    ],
+    "pill": "Our services",
+    "video1080": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4",
+    "video720": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4",
+    "poster": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+  }
+}

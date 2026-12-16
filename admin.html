@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KV · Gestion du contenu</title>
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-weight:400 800;font-display:swap;src:url(https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}
+:root{--ink:#111;--cobalt:#2f63ff;--cobalt-h:#1f4fe0;--muted:#6b6f78;--hair:#e3e5ea;--bg:#f5f6f9;--wash:#eef2ff;--danger:#d93a2b;--ok:#13844b;--warn:#b26a00;
+  --sans:Archivo,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--cobalt)}
+
+/* top bar */
+.bar{flex:none;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:#fff;border-bottom:1px solid var(--hair);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.brand svg{width:38px;height:auto}
+.brand small{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.status{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.status b{font-weight:600}
+.status.dirty b{color:var(--warn)}
+.status.ok b{color:var(--ok)}
+.status.err b{color:var(--danger)}
+.seg{display:flex;border:1px solid var(--hair);border-radius:999px;padding:2px;background:var(--bg)}
+.seg button{border:0;background:none;border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:#fff;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;color:var(--ink);transition:background-color .15s,border-color .15s,color .15s}
+.btn:hover{border-color:#c5c9d2}
+.btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.primary:hover{background:var(--cobalt-h);border-color:var(--cobalt-h)}
+.btn.primary:disabled{opacity:.5;cursor:default}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--bg)}
+.btn.small{height:28px;padding:0 10px;font-size:12px}
+.btn.danger{color:var(--danger)}
+.menu{position:relative}
+.menu-pop{position:absolute;right:0;top:40px;min-width:240px;background:#fff;border:1px solid var(--hair);border-radius:12px;box-shadow:0 12px 32px rgba(17,17,17,.12);padding:6px;display:none;z-index:20}
+.menu.open .menu-pop{display:block}
+.menu-pop button,.menu-pop a{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:13px;color:var(--ink);text-decoration:none}
+.menu-pop button:hover,.menu-pop a:hover{background:var(--bg)}
+.menu-pop hr{border:0;border-top:1px solid var(--hair);margin:6px 4px}
+
+/* layout */
+.main{flex:1;display:flex;min-height:0}
+.editor{width:440px;flex:none;background:#fff;border-right:1px solid var(--hair);overflow-y:auto;overscroll-behavior:contain}
+.preview{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 0 0 1px var(--hair),0 16px 40px rgba(17,17,17,.10);border-radius:6px;overflow:hidden}
+.stage iframe{display:block;width:100%;height:100%;border:0}
+.dims{position:absolute;right:14px;bottom:10px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* banner */
+.banner{margin:14px 16px 0;padding:10px 12px;border-radius:10px;background:#fff7e8;border:1px solid #f1d9a8;font-size:12.5px;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+.banner.info{background:var(--wash);border-color:#d3ddff}
+.banner.err{background:#fdeeec;border-color:#f3c5bf}
+.banner p{flex:1}
+.banner button{flex:none}
+
+/* sections */
+.sec{border-bottom:1px solid var(--hair)}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;font-weight:600;font-size:14px;user-select:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary .num{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--cobalt);width:20px}
+.sec>summary .hint{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}
+.sec>summary::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 6px;transition:transform .15s}
+.sec[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.sec-body{padding:0 16px 18px 46px;display:flex;flex-direction:column;gap:16px}
+
+/* fields */
+.f{display:flex;flex-direction:column;gap:6px}
+.f>label,.f>.lab{font-size:12px;font-weight:600;color:#3a3d45}
+.f .help{font-size:11.5px;color:var(--muted);line-height:1.4}
+.in{width:100%;border:1px solid var(--hair);border-radius:8px;padding:8px 10px;background:#fff;font-size:13.5px;line-height:1.4;transition:border-color .15s,box-shadow .15s}
+.in:focus{outline:0;border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(47,99,255,.14)}
+textarea.in{resize:vertical;min-height:64px}
+.in.mono{font-family:var(--mono);font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>.in{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.check{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--cobalt)}
+.ib{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--hair);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;line-height:1}
+.ib:hover{color:var(--ink);border-color:#c5c9d2}
+.ib.del:hover{color:var(--danger);border-color:#f0b9b2}
+.ib:disabled{opacity:.35;cursor:default}
+.add{align-self:flex-start;border:1px dashed #c5c9d2;background:none;border-radius:8px;padding:6px 12px;font-size:12.5px;color:var(--cobalt)}
+.add:hover{border-color:var(--cobalt);background:var(--wash)}
+.lines{display:flex;flex-direction:column;gap:6px}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{border:1px solid var(--hair);border-radius:10px;background:#fbfbfd}
+.item-h{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--hair)}
+.item-h .t{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-h .t span{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:6px}
+.item-b{padding:12px;display:flex;flex-direction:column;gap:12px}
+.icon-pick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.icon-pick button{aspect-ratio:1;border:1px solid var(--hair);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px}
+.icon-pick button svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon-pick button.on{border-color:var(--cobalt);background:var(--wash)}
+.icon-pick button.on svg{stroke:var(--cobalt)}
+.thumb{width:100%;aspect-ratio:440/236;border-radius:8px;background:#1d3b44 center/cover no-repeat;border:1px solid var(--hair)}
+.thumb.poster{aspect-ratio:16/9;background-color:#f0f1f4}
+
+/* dialogs */
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 32px));box-shadow:0 24px 64px rgba(17,17,17,.25);color:var(--ink)}
+dialog::backdrop{background:rgba(17,17,17,.35)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{font-size:18px}
+.dlg p{font-size:13px;line-height:1.5;color:#3a3d45}
+.dlg ol{font-size:12.5px;line-height:1.55;color:#3a3d45;padding-left:18px}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.msg{font-size:12.5px;line-height:1.45;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--danger)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .main{flex-direction:column}
+  .editor{width:auto;border-right:0;overflow:visible}
+  .preview{height:70vh;flex:none;border-top:1px solid var(--hair)}
+  .bar{flex-wrap:wrap;height:auto;padding:10px 12px}
+  .status{order:5;flex-basis:100%}
+  .seg{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 71 31" aria-hidden="true"><path fill="currentColor" d="M0 0H9.4V12.6L19.6 0H30.6L19 13.6L31.2 31H20L12.6 19.8L9.4 23.6V31H0Z"/><path fill="currentColor" d="M32.4 0H43.4L49.9 20.6L56.4 0H67.4L55.6 31H44.2Z"/></svg>
+    <small>Gestion du contenu</small>
+  </div>
+  <div class="status" id="status"><b>Chargement…</b></div>
+  <div class="seg" id="devices" role="group" aria-label="Taille de l’aperçu">
+    <button data-d="desktop" class="on">Ordinateur</button>
+    <button data-d="tablet">Tablette</button>
+    <button data-d="mobile">Mobile</button>
+  </div>
+  <div class="menu" id="more">
+    <button class="btn" id="moreBtn" aria-haspopup="true">Plus ▾</button>
+    <div class="menu-pop">
+      <a href="index.html" target="_blank" rel="noopener">Voir le site ↗</a>
+      <hr>
+      <button data-act="export">Télécharger le contenu (JSON)</button>
+      <button data-act="import">Importer un fichier JSON…</button>
+      <hr>
+      <button data-act="reload">Annuler mes modifications</button>
+      <button data-act="settings">Connexion GitHub…</button>
+    </div>
+  </div>
+  <button class="btn primary" id="publishBtn" disabled>Publier</button>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+</header>
+
+<div class="main">
+  <aside class="editor" id="editor" aria-label="Éditeur"></aside>
+  <section class="preview" id="preview" aria-label="Aperçu">
+    <div class="stage" id="stage"><iframe id="frame" title="Aperçu du site" src="index.html?preview=1"></iframe></div>
+    <div class="dims" id="dims"></div>
+  </section>
+</div>
+
+<dialog id="settingsDlg">
+  <form class="dlg" method="dialog" id="settingsForm">
+    <h2>Connexion GitHub</h2>
+    <p>Le contenu est enregistré dans le fichier <code>content.json</code> de votre dépôt GitHub. Pour publier, ce navigateur a besoin d’un jeton d’accès.</p>
+    <ol>
+      <li>Sur GitHub : <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+      <li>« Repository access » : choisissez <b>uniquement ce dépôt</b>.</li>
+      <li>« Permissions » → <b>Contents : Read and write</b>. Rien d’autre.</li>
+      <li>Collez le jeton ci-dessous.</li>
+    </ol>
+    <div class="grid2">
+      <div class="f"><label for="s_owner">Propriétaire</label><input class="in mono" id="s_owner" required></div>
+      <div class="f"><label for="s_repo">Dépôt</label><input class="in mono" id="s_repo" required></div>
+      <div class="f"><label for="s_branch">Branche publiée</label><input class="in mono" id="s_branch" required></div>
+      <div class="f"><label for="s_path">Fichier de contenu</label><input class="in mono" id="s_path" required></div>
+    </div>
+    <div class="f"><label for="s_token">Jeton d’accès</label><input class="in mono" id="s_token" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <label class="check"><input type="checkbox" id="s_remember"> Se souvenir du jeton sur cet appareil</label>
+    <div class="msg" id="settingsMsg"></div>
+    <div class="acts">
+      <button type="button" class="btn ghost" id="settingsTest">Tester</button>
+      <button type="button" class="btn" value="cancel" id="settingsCancel">Fermer</button>
+      <button type="submit" class="btn primary" id="settingsSave">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="publishDlg">
+  <form class="dlg" method="dialog" id="publishForm">
+    <h2>Publier les modifications</h2>
+    <p id="publishInfo"></p>
+    <div class="f"><label for="p_msg">Note de version (facultatif)</label><input class="in" id="p_msg" placeholder="Ex. : mise à jour des chiffres clés"></div>
+    <div class="msg" id="publishMsg"></div>
+    <div class="acts">
+      <button type="button" class="btn" id="publishCancel">Annuler</button>
+      <button type="submit" class="btn primary" id="publishGo">Publier maintenant</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'html') n.innerHTML = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(c));
+    return n;
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const DRAFT_KEY = 'kv-cms-draft', SETTINGS_KEY = 'kv-cms-settings', TOKEN_KEY = 'kv-cms-token';
+
+  /* ---------- icons (same set as the site) ---------- */
+  const ICONS = {
+    plane: ['Avion', '<path d="M19 4C20.4 4 21 5.6 21 7V15L33 22V25L21 21.5V28.5L24.5 31V33.5L19 32L13.5 33.5V31L17 28.5V21.5L5 25V22L17 15V7C17 5.6 17.6 4 19 4Z"/>'],
+    ship: ['Navire', '<path d="M5 23H33L29.5 29H8.5Z"/><path d="M10 23V16H19V23"/><path d="M13 16V12H16V16"/><path d="M22 23V18H29V23"/><path d="M4 33.5Q7.75 31 11.5 33.5T19 33.5T26.5 33.5T34 33.5"/>'],
+    customs: ['Document', '<path d="M10 4.5H24L30 10.5V33.5H10Z"/><path d="M24 4.5V10.5H30"/><path d="M14.5 20.5L18 24L25 16.5"/><path d="M14.5 28.5H25.5"/>'],
+    warehouse: ['Entrepôt', '<path d="M4 15L19 6L34 15"/><path d="M7 13.5V33H31V13.5"/><path d="M13 33V21H25V33"/><path d="M13 25H25M13 29H25"/>'],
+    crane: ['Grue', '<path d="M19 3.5V8"/><path d="M16 8H22V12H16Z"/><path d="M19 12V15.5C19 17.6 22.2 17.6 22.2 15.5"/><path d="M19 18L9.5 25.5M19 18L28.5 25.5"/><path d="M7.5 25.5H30.5V33.5H7.5Z"/><path d="M15 25.5V33.5M23 25.5V33.5"/>'],
+    truck: ['Camion', '<path d="M3.5 10.5H23.5V27.5H3.5Z"/><path d="M23.5 15.5H30L34.5 21V27.5H23.5"/><circle cx="10" cy="29" r="3"/><circle cx="28" cy="29" r="3"/>'],
+    rail: ['Train', '<path d="M11 4.5H27C29.5 4.5 31 6 31 8.5V24.5C31 26.5 29.5 28 27.5 28H10.5C8.5 28 7 26.5 7 24.5V8.5C7 6 8.5 4.5 11 4.5Z"/><path d="M7 17H31"/><path d="M12.5 22.5H13.5M24.5 22.5H25.5"/><path d="M12 28L8 34M26 28L30 34M10 31.5H28"/>'],
+    box: ['Colis', '<path d="M19 4.5L33 11.5V26.5L19 33.5L5 26.5V11.5Z"/><path d="M5 11.5L19 18.5L33 11.5M19 18.5V33.5"/><path d="M12 8L26 15"/>'],
+    globe: ['Globe', '<circle cx="19" cy="19" r="14.5"/><path d="M4.5 19H33.5"/><path d="M19 4.5C23 8.5 25 13.5 25 19S23 29.5 19 33.5C15 29.5 13 24.5 13 19S15 8.5 19 4.5Z"/>'],
+    clock: ['Horloge', '<circle cx="19" cy="19" r="14.5"/><path d="M19 10V19L25 23"/>'],
+    shield: ['Bouclier', '<path d="M19 4L31 8.5V18C31 25.5 26 30.5 19 34C12 30.5 7 25.5 7 18V8.5Z"/><path d="M13.5 19L17.5 23L25 15"/>'],
+    chart: ['Graphique', '<path d="M5 33.5H33"/><path d="M9 28V20M16 28V13M23 28V17M30 28V7"/>']
+  };
+
+  /* ---------- what can be edited ---------- */
+  const SCHEMA = [
+    { title: 'Accueil', hint: 'Globe', path: 'hero', fields: [
+      { k: 'overline', label: 'Surtitre bleu' },
+      { k: 'headline', label: 'Grand titre', type: 'lines', help: 'Une ligne par champ. 3 lignes courtes donnent le meilleur rendu.' },
+      { k: 'lede', label: 'Paragraphe', type: 'textarea' },
+      { k: 'ctaPrimary', label: 'Bouton plein' },
+      { k: 'ctaSecondary', label: 'Bouton contour' }
+    ] },
+    { title: 'Menu', hint: 'Navigation', path: 'nav', fields: [
+      { k: 'about', label: 'Lien vers la section chiffres' },
+      { k: 'services', label: 'Lien vers la section services' }
+    ] },
+    { title: 'Globe', hint: 'Ports et routes', path: 'globe', fields: [
+      { k: 'cities', label: 'Ports affichés', type: 'list', item: 'Port', titleOf: it => it.name,
+        help: 'Coordonnées en degrés décimaux. Sud et Ouest en négatif (ex. Santos : −23.96, −46.33).',
+        fields: [
+          { k: 'name', label: 'Nom' },
+          { row: [
+            { k: 'lat', label: 'Latitude', type: 'number', step: 0.01, min: -90, max: 90 },
+            { k: 'lon', label: 'Longitude', type: 'number', step: 0.01, min: -180, max: 180 }
+          ] }
+        ],
+        blank: () => ({ name: 'Nouveau port', lat: 0, lon: 0 }) },
+      { k: 'routes', label: 'Routes (arcs bleus)', type: 'routes' }
+    ] },
+    { title: 'Chiffres clés', hint: 'Section « About »', path: 'stats', fields: [
+      { k: 'photo', label: 'Photo', type: 'image' },
+      { k: 'photoAlt', label: 'Description de la photo (accessibilité)' },
+      { k: 'headline', label: 'Grand titre', type: 'lines' },
+      { k: 'intro', label: 'Paragraphes d’introduction', type: 'paragraphs' },
+      { row: [
+        { k: 'linkServices', label: 'Lien 1 (vers services)' },
+        { k: 'linkNetwork', label: 'Lien 2 (vers le haut)' }
+      ] },
+      { k: 'items', label: 'Chiffres', type: 'list', item: 'Chiffre',
+        titleOf: it => [it.prefix, it.value, it.suffix].filter(Boolean).join('') + (it.caption ? ' — ' + it.caption : ''),
+        fields: [
+          { row3: [
+            { k: 'prefix', label: 'Avant' },
+            { k: 'value', label: 'Valeur' },
+            { k: 'suffix', label: 'Après' }
+          ] },
+          { k: 'caption', label: 'Légende' },
+          { row: [
+            { k: 'count', label: 'Compteur animé', type: 'checkbox', help: 'Seulement pour une valeur numérique (ex. 2500 ou 98.2).' },
+            { k: 'decimals', label: 'Décimales', type: 'number', min: 0, max: 3, step: 1 }
+          ] }
+        ],
+        blank: () => ({ value: '100', count: true, decimals: 0, prefix: '', suffix: '+', caption: 'Nouvelle légende' }) }
+    ] },
+    { title: 'Services', hint: 'Bande noire', path: 'services', fields: [
+      { k: 'giant', label: 'Lettres géantes', help: 'Texte gris qui défile derrière le camion.' },
+      { k: 'headline', label: 'Titre', type: 'lines', help: 'La dernière ligne s’affiche en bleu.' },
+      { k: 'paragraphs', label: 'Paragraphes', type: 'paragraphs' },
+      { k: 'cards', label: 'Cartes de services', type: 'list', item: 'Carte', titleOf: it => (it.title || []).join(' '),
+        fields: [
+          { k: 'icon', label: 'Icône', type: 'icon' },
+          { k: 'title', label: 'Titre', type: 'lines', help: 'Deux lignes courtes.' },
+          { k: 'body', label: 'Texte', type: 'textarea' }
+        ],
+        blank: () => ({ icon: 'box', title: ['Nouveau', 'service'], body: 'Description du service.' }) },
+      { k: 'pill', label: 'Bouton en bas de section' }
+    ] },
+    { title: 'Médias', hint: 'Vidéo', path: 'services', fields: [
+      { k: 'video1080', label: 'Vidéo grand écran (MP4, 1080p)', type: 'url', help: 'La vidéo est pilotée par le défilement : gardez le même plan (chargement du conteneur puis recul de caméra) pour que la mise en page reste juste.' },
+      { k: 'video720', label: 'Vidéo petits écrans (MP4, 720p)', type: 'url' },
+      { k: 'poster', label: 'Image affichée avant le chargement de la vidéo', type: 'image', poster: true }
+    ] },
+    { title: 'Référencement', hint: 'Google, onglet', path: 'meta', fields: [
+      { k: 'title', label: 'Titre de la page' },
+      { k: 'description', label: 'Description pour les moteurs de recherche', type: 'textarea', help: 'Environ 150 caractères.' }
+    ] }
+  ];
+
+  /* ---------- state ---------- */
+  let content = null, published = null, publishedSha = null;
+  const uploads = new Map(); // repo path -> object URL, so the preview can show images before the site is redeployed
+  const openSecs = new Set([0]);
+
+  /* ---------- status + toast ---------- */
+  const statusEl = $('#status'), publishBtn = $('#publishBtn');
+  function setStatus(kind, strong, rest = '') {
+    statusEl.className = 'status ' + (kind || '');
+    statusEl.innerHTML = '';
+    statusEl.append(el('b', { text: strong }), rest ? ' · ' + rest : '');
+  }
+  let toastT = 0;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200);
+  }
+  const isDirty = () => content && published && JSON.stringify(content) !== JSON.stringify(published);
+  function refreshDirty() {
+    const d = isDirty();
+    publishBtn.disabled = !d;
+    if (d) setStatus('dirty', 'Modifications non publiées', 'enregistrées sur cet appareil');
+    else setStatus('ok', 'À jour', 'le contenu affiché est celui du site publié');
+  }
+
+  /* ---------- change pipeline ---------- */
+  let pvT = 0;
+  function changed() {
+    try { if (isDirty()) localStorage.setItem(DRAFT_KEY, JSON.stringify(content)); else localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    refreshDirty();
+    clearTimeout(pvT); pvT = setTimeout(sendPreview, 120);
+  }
+  const frame = $('#frame');
+  function sendPreview() {
+    if (!content || !frame.contentWindow) return;
+    let c = content;
+    if (uploads.size) {
+      c = clone(content);
+      const swap = o => { for (const k in o) { if (typeof o[k] === 'string' && uploads.has(o[k])) o[k] = uploads.get(o[k]); else if (o[k] && typeof o[k] === 'object') swap(o[k]); } };
+      swap(c);
+    }
+    frame.contentWindow.postMessage({ type: 'kv-content', content: c }, '*');
+  }
+  window.addEventListener('message', ev => {
+    if (ev.source === frame.contentWindow && ev.data && ev.data.type === 'kv-ready') sendPreview();
+  });
+  frame.addEventListener('load', () => setTimeout(sendPreview, 50));
+
+  /* ---------- field renderers ---------- */
+  function fieldWrap(f, ...kids) {
+    return el('div', { class: 'f' },
+      f.label && f.type !== 'checkbox' ? el('div', { class: 'lab', text: f.label }) : null,
+      ...kids,
+      f.help ? el('div', { class: 'help', text: f.help }) : null);
+  }
+  function textInput(obj, f, multiline) {
+    const inp = el(multiline ? 'textarea' : 'input', {
+      class: 'in' + (f.type === 'url' ? ' mono' : ''), rows: multiline ? 3 : null,
+      type: multiline ? null : (f.type === 'url' ? 'url' : 'text'), 'aria-label': f.label
+    });
+    inp.value = obj[f.k] == null ? '' : obj[f.k];
+    inp.addEventListener('input', () => { obj[f.k] = inp.value; changed(); if (f.onInput) f.onInput(); });
+    return fieldWrap(f, inp);
+  }
+  function numberInput(obj, f) {
+    const inp = el('input', { class: 'in', type: 'number', step: f.step ?? 'any', min: f.min, max: f.max, 'aria-label': f.label });
+    inp.value = obj[f.k] == null ? '' : obj[f.k];
+    inp.addEventListener('input', () => {
+      const v = parseFloat(inp.value.replace(',', '.'));
+      if (isFinite(v)) { obj[f.k] = v; changed(); }
+    });
+    return fieldWrap(f, inp);
+  }
+  function checkbox(obj, f) {
+    const inp = el('input', { type: 'checkbox' });
+    inp.checked = obj[f.k] !== false;
+    inp.addEventListener('change', () => { obj[f.k] = inp.checked; changed(); });
+    return fieldWrap(f, el('label', { class: 'check' }, inp, f.label));
+  }
+  function moveBtns(arr, i, rerender, opts = {}) {
+    const swap = j => {
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      if (opts.onMove) opts.onMove(i, j);
+      changed(); rerender();
+    };
+    return [
+      el('button', { type: 'button', class: 'ib', title: 'Monter', 'aria-label': 'Monter', disabled: i === 0, onclick: () => swap(i - 1), text: '↑' }),
+      el('button', { type: 'button', class: 'ib', title: 'Descendre', 'aria-label': 'Descendre', disabled: i === arr.length - 1, onclick: () => swap(i + 1), text: '↓' }),
+      el('button', { type: 'button', class: 'ib del', title: 'Supprimer', 'aria-label': 'Supprimer', disabled: opts.min != null && arr.length <= opts.min, onclick: () => {
+        if (opts.confirm && !confirm(opts.confirm)) return;
+        arr.splice(i, 1); if (opts.onRemove) opts.onRemove(i); changed(); rerender();
+      }, text: '×' })
+    ];
+  }
+  function lines(obj, f, multiline) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = obj[f.k] ? [String(obj[f.k])] : [];
+    const arr = obj[f.k], box = el('div', { class: 'lines' });
+    const render = () => {
+      box.innerHTML = '';
+      arr.forEach((v, i) => {
+        const inp = el(multiline ? 'textarea' : 'input', { class: 'in', rows: multiline ? 3 : null, type: multiline ? null : 'text', 'aria-label': `${f.label} ${i + 1}` });
+        inp.value = v;
+        inp.addEventListener('input', () => { arr[i] = inp.value; changed(); });
+        box.append(el('div', { class: 'row' }, inp, ...moveBtns(arr, i, render, { min: 1 })));
+      });
+      box.append(el('button', { type: 'button', class: 'add', onclick: () => { arr.push(''); changed(); render(); box.querySelectorAll('.in')[arr.length - 1].focus(); }, text: multiline ? '+ Ajouter un paragraphe' : '+ Ajouter une ligne' }));
+    };
+    render();
+    return fieldWrap(f, box);
+  }
+  function itemList(obj, f) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = [];
+    const arr = obj[f.k], box = el('div', { class: 'items' });
+    const opts = {};
+    if (f.k === 'cities') {
+      // keep routes pointing at the right ports
+      opts.onRemove = i => {
+        obj.routes = (obj.routes || []).filter(r => r[0] !== i && r[1] !== i).map(r => r.map(x => x > i ? x - 1 : x));
+        renderAll();
+      };
+      opts.onMove = (a, b) => {
+        obj.routes = (obj.routes || []).map(r => r.map(x => x === a ? b : x === b ? a : x));
+        renderAll();
+      };
+      opts.confirm = 'Supprimer ce port ? Les routes qui le relient seront supprimées aussi.';
+    }
+    const render = () => {
+      box.innerHTML = '';
+      arr.forEach((it, i) => {
+        const title = el('div', { class: 't' }, el('span', { text: String(i + 1).padStart(2, '0') }), (f.titleOf && f.titleOf(it)) || f.item);
+        const body = el('div', { class: 'item-b' });
+        const upd = () => { title.lastChild.textContent = (f.titleOf && f.titleOf(it)) || f.item; };
+        renderFields(body, it, f.fields, upd, f.k === 'cities');
+        box.append(el('div', { class: 'item' }, el('div', { class: 'item-h' }, title, ...moveBtns(arr, i, render, opts)), body));
+      });
+      box.append(el('button', { type: 'button', class: 'add', onclick: () => { arr.push(f.blank()); changed(); if (f.k === 'cities') renderAll(); else render(); }, text: '+ Ajouter : ' + f.item.toLowerCase() }));
+    };
+    render();
+    return fieldWrap(f, box);
+  }
+  function routes(obj, f) {
+    if (!Array.isArray(obj.routes)) obj.routes = [];
+    const arr = obj.routes, box = el('div', { class: 'lines' });
+    const cities = () => obj.cities || [];
+    const render = () => {
+      box.innerHTML = '';
+      if (cities().length < 2) { box.append(el('div', { class: 'help', text: 'Ajoutez au moins deux ports pour tracer une route.' })); return; }
+      arr.forEach((r, i) => {
+        const sel = side => {
+          const s = el('select', { class: 'in', 'aria-label': side ? 'Arrivée' : 'Départ' });
+          cities().forEach((c, ci) => s.append(el('option', { value: ci, text: c.name || `Port ${ci + 1}` })));
+          s.value = r[side];
+          s.addEventListener('change', () => { r[side] = +s.value; changed(); });
+          return s;
+        };
+        box.append(el('div', { class: 'row' }, sel(0), el('span', { text: '→', style: 'color:#6b6f78' }), sel(1), ...moveBtns(arr, i, render)));
+      });
+      box.append(el('button', { type: 'button', class: 'add', onclick: () => { arr.push([0, 1]); changed(); render(); }, text: '+ Ajouter une route' }));
+    };
+    render();
+    return fieldWrap(f, box);
+  }
+  function iconPick(obj, f) {
+    const box = el('div', { class: 'icon-pick', role: 'radiogroup', 'aria-label': f.label });
+    for (const [key, [name, svg]] of Object.entries(ICONS)) {
+      const b = el('button', { type: 'button', title: name, 'aria-label': name, role: 'radio', 'aria-checked': String(obj[f.k] === key), class: obj[f.k] === key ? 'on' : '',
+        html: `<svg viewBox="0 0 38 38" aria-hidden="true">${svg}</svg>` });
+      b.addEventListener('click', () => {
+        obj[f.k] = key; changed();
+        box.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+      });
+      box.append(b);
+    }
+    return fieldWrap(f, box);
+  }
+  function image(obj, f) {
+    const thumb = el('div', { class: 'thumb' + (f.poster ? ' poster' : '') });
+    const inp = el('input', { class: 'in mono', type: 'text', 'aria-label': f.label, placeholder: 'https://… ou assets/photo.jpg' });
+    inp.value = obj[f.k] || '';
+    const show = () => { const v = uploads.get(inp.value) || inp.value; thumb.style.backgroundImage = v ? `url("${v.replace(/"/g, '%22')}")` : ''; };
+    show();
+    inp.addEventListener('input', () => { obj[f.k] = inp.value.trim(); show(); changed(); });
+    const file = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/avif', hidden: true });
+    const up = el('button', { type: 'button', class: 'btn small', text: 'Téléverser une image…', onclick: () => {
+      if (!hasToken()) { toast('Connectez d’abord GitHub pour téléverser une image.'); openSettings(); return; }
+      file.click();
+    } });
+    file.addEventListener('change', async () => {
+      const fl = file.files[0]; file.value = '';
+      if (!fl) return;
+      if (fl.size > 8 * 1024 * 1024) { toast('Image trop lourde (8 Mo max). Compressez-la avant de la téléverser.'); return; }
+      up.disabled = true; up.textContent = 'Téléversement…';
+      try {
+        const path = await uploadAsset(fl);
+        uploads.set(path, URL.createObjectURL(fl));
+        inp.value = path; obj[f.k] = path; show(); changed();
+        toast('Image téléversée. Pensez à publier.');
+      } catch (e) { toast('Échec du téléversement : ' + e.message); }
+      up.disabled = false; up.textContent = 'Téléverser une image…';
+    });
+    return fieldWrap(f, thumb, inp, el('div', { class: 'row' }, up, file));
+  }
+
+  function renderFields(container, obj, fields, onAnyInput, structural) {
+    for (const f of fields) {
+      if (f.row || f.row3) {
+        const g = el('div', { class: f.row3 ? 'grid3' : 'grid2' });
+        renderFields(g, obj, f.row || f.row3, onAnyInput, structural);
+        container.append(g);
+        continue;
+      }
+      const ff = onAnyInput ? Object.assign({}, f, { onInput: onAnyInput }) : f;
+      let node;
+      switch (f.type) {
+        case 'textarea': node = textInput(obj, ff, true); break;
+        case 'number': node = numberInput(obj, ff); break;
+        case 'checkbox': node = checkbox(obj, ff); break;
+        case 'lines': node = lines(obj, ff, false); break;
+        case 'paragraphs': node = lines(obj, ff, true); break;
+        case 'list': node = itemList(obj, ff); break;
+        case 'routes': node = routes(obj, ff); break;
+        case 'icon': node = iconPick(obj, ff); break;
+        case 'image': node = image(obj, ff); break;
+        default: node = textInput(obj, ff, false);
+      }
+      if (onAnyInput) node.addEventListener('input', onAnyInput);
+      // renaming a port must refresh the route menus
+      if (structural && f.k === 'name') node.addEventListener('change', renderAll);
+      container.append(node);
+    }
+  }
+
+  /* ---------- editor ---------- */
+  const editor = $('#editor');
+  let bannerNode = null;
+  function renderAll() {
+    if (!content) return;
+    const scroll = editor.scrollTop;
+    editor.innerHTML = '';
+    if (bannerNode) editor.append(bannerNode);
+    SCHEMA.forEach((sec, i) => {
+      if (!content[sec.path] || typeof content[sec.path] !== 'object') content[sec.path] = {};
+      const body = el('div', { class: 'sec-body' });
+      renderFields(body, content[sec.path], sec.fields);
+      const d = el('details', { class: 'sec', open: openSecs.has(i) },
+        el('summary', {}, el('span', { class: 'num', text: String(i + 1).padStart(2, '0') }), sec.title, el('span', { class: 'hint', text: sec.hint })),
+        body);
+      d.addEventListener('toggle', () => { d.open ? openSecs.add(i) : openSecs.delete(i); });
+      editor.append(d);
+    });
+    editor.scrollTop = scroll;
+  }
+  function banner(kind, text, actionLabel, action) {
+    bannerNode = el('div', { class: 'banner ' + kind }, el('p', { text }),
+      actionLabel ? el('button', { type: 'button', class: 'btn small', text: actionLabel, onclick: () => { bannerNode = null; action(); } }) : null,
+      el('button', { type: 'button', class: 'ib', 'aria-label': 'Fermer', text: '×', onclick: () => { bannerNode.remove(); bannerNode = null; } }));
+    renderAll();
+  }
+
+  /* ---------- GitHub ---------- */
+  function guessRepo() {
+    const h = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
+    if (/\.github\.io$/i.test(h)) {
+      const owner = h.split('.')[0];
+      return { owner, repo: seg && !/\.html$/.test(seg) ? seg : `${owner}.github.io` };
+    }
+    return { owner: 'caritask7', repo: 'almoucargo' };
+  }
+  function getSettings() {
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) {}
+    const g = guessRepo();
+    return { owner: s.owner || g.owner, repo: s.repo || g.repo, branch: s.branch || 'main', path: s.path || 'content.json' };
+  }
+  const getToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
+  const hasToken = () => !!getToken();
+  const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+  async function gh(method, path, body, token = getToken()) {
+    const s = getSettings();
+    const url = `https://api.github.com/repos/${encodeURIComponent(s.owner)}/${encodeURIComponent(s.repo)}${path}`;
+    const r = await fetch(url, {
+      method, cache: 'no-store',
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (r.status === 404 && method === 'GET') return null;
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const m = r.status === 401 ? 'jeton invalide ou expiré'
+        : r.status === 403 ? 'accès refusé (le jeton doit avoir « Contents : Read and write » sur ce dépôt)'
+        : r.status === 404 ? 'dépôt ou branche introuvable'
+        : r.status === 409 ? 'conflit : le fichier a changé entre-temps'
+        : r.status === 422 ? 'requête refusée par GitHub' : `erreur ${r.status}`;
+      const e = new Error(m); e.status = r.status; e.detail = data.message; throw e;
+    }
+    return data;
+  }
+  const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+  const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  async function fetchFromGitHub() {
+    const s = getSettings();
+    const d = await gh('GET', `/contents/${encPath(s.path)}?ref=${encodeURIComponent(s.branch)}`);
+    if (!d) return null;
+    publishedSha = d.sha;
+    let text = d.content ? unb64(d.content) : null;
+    if (text == null && d.download_url) text = await (await fetch(d.download_url, { cache: 'no-store' })).text();
+    return JSON.parse(text);
+  }
+  async function uploadAsset(file) {
+    const s = getSettings();
+    const ext = (file.name.match(/\.(jpe?g|png|webp|avif)$/i) || ['', 'jpg'])[1].toLowerCase();
+    const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'image';
+    const dir = s.path.includes('/') ? s.path.replace(/[^/]+$/, '') : '';
+    const rel = `assets/${Date.now().toString(36)}-${base}.${ext}`;
+    const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(new Error('lecture du fichier impossible')); fr.readAsDataURL(file); });
+    await gh('PUT', `/contents/${encPath(dir + rel)}`, { message: `CMS : ajout de l’image ${rel}`, content: data, branch: s.branch });
+    return rel;
+  }
+
+  /* ---------- settings dialog ---------- */
+  const sDlg = $('#settingsDlg'), sMsg = $('#settingsMsg');
+  function openSettings() {
+    const s = getSettings();
+    $('#s_owner').value = s.owner; $('#s_repo').value = s.repo; $('#s_branch').value = s.branch; $('#s_path').value = s.path;
+    $('#s_token').value = getToken();
+    $('#s_remember').checked = !!localStorage.getItem(TOKEN_KEY);
+    sMsg.textContent = ''; sMsg.className = 'msg';
+    sDlg.showModal();
+  }
+  function saveSettings() {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      owner: $('#s_owner').value.trim(), repo: $('#s_repo').value.trim(),
+      branch: $('#s_branch').value.trim() || 'main', path: $('#s_path').value.trim().replace(/^\/+/, '') || 'content.json'
+    }));
+    const t = $('#s_token').value.trim();
+    sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY);
+    if (t) ($('#s_remember').checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
+  }
+  $('#settingsTest').addEventListener('click', async () => {
+    saveSettings();
+    sMsg.className = 'msg'; sMsg.textContent = 'Vérification…';
+    try {
+      const repo = await gh('GET', '');
+      if (!repo) throw new Error('dépôt introuvable (ou jeton sans accès à ce dépôt)');
+      if (repo.permissions && !repo.permissions.push) throw new Error('le jeton peut lire mais pas écrire dans ce dépôt');
+      const s = getSettings();
+      const br = await gh('GET', `/branches/${encodeURIComponent(s.branch)}`);
+      if (!br) throw new Error(`la branche « ${s.branch} » n’existe pas`);
+      sMsg.className = 'msg ok'; sMsg.textContent = `Connexion réussie à ${repo.full_name} (${s.branch}).`;
+    } catch (e) { sMsg.className = 'msg err'; sMsg.textContent = 'Échec : ' + e.message; }
+  });
+  $('#settingsCancel').addEventListener('click', () => sDlg.close());
+  $('#settingsForm').addEventListener('submit', () => { saveSettings(); toast('Connexion enregistrée.'); });
+
+  /* ---------- publish ---------- */
+  const pDlg = $('#publishDlg'), pMsg = $('#publishMsg');
+  publishBtn.addEventListener('click', () => {
+    if (!hasToken()) { toast('Connectez GitHub pour pouvoir publier.'); openSettings(); return; }
+    const s = getSettings();
+    $('#publishInfo').textContent = `Le fichier ${s.path} sera mis à jour sur la branche « ${s.branch} » de ${s.owner}/${s.repo}. Le site en ligne se met à jour automatiquement, généralement en une à deux minutes.`;
+    pMsg.textContent = ''; pMsg.className = 'msg'; $('#p_msg').value = '';
+    $('#publishGo').disabled = false;
+    pDlg.showModal();
+  });
+  $('#publishCancel').addEventListener('click', () => pDlg.close());
+  $('#publishForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const go = $('#publishGo'); go.disabled = true;
+    pMsg.className = 'msg'; pMsg.textContent = 'Publication…';
+    const s = getSettings();
+    const note = $('#p_msg').value.trim();
+    const body = () => ({ message: 'CMS : ' + (note || 'mise à jour du contenu du site'), content: b64(JSON.stringify(content, null, 2) + '\n'), branch: s.branch, ...(publishedSha ? { sha: publishedSha } : {}) });
+    try {
+      if (!publishedSha) { const cur = await gh('GET', `/contents/${encPath(s.path)}?ref=${encodeURIComponent(s.branch)}`); publishedSha = cur ? cur.sha : null; }
+      let res;
+      try { res = await gh('PUT', `/contents/${encPath(s.path)}`, body()); }
+      catch (e) {
+        if (e.status !== 409 && e.status !== 422) throw e;
+        // someone else published in the meantime: take their file's version id and write ours on top
+        const cur = await gh('GET', `/contents/${encPath(s.path)}?ref=${encodeURIComponent(s.branch)}`);
+        publishedSha = cur ? cur.sha : null;
+        res = await gh('PUT', `/contents/${encPath(s.path)}`, body());
+      }
+      publishedSha = res.content && res.content.sha;
+      published = clone(content);
+      localStorage.removeItem(DRAFT_KEY);
+      refreshDirty();
+      pDlg.close();
+      setStatus('ok', 'Publié', 'le site en ligne sera à jour dans une à deux minutes');
+      toast('Contenu publié.');
+    } catch (e) {
+      pMsg.className = 'msg err'; pMsg.textContent = 'Échec : ' + e.message + (e.detail ? ` (${e.detail})` : '');
+      go.disabled = false;
+    }
+  });
+
+  /* ---------- menu actions ---------- */
+  const more = $('#more');
+  $('#moreBtn').addEventListener('click', e => { e.stopPropagation(); more.classList.toggle('open'); });
+  document.addEventListener('click', () => more.classList.remove('open'));
+  more.querySelector('.menu-pop').addEventListener('click', e => {
+    const act = e.target.closest('[data-act]'); if (!act) return;
+    more.classList.remove('open');
+    ({
+      export() {
+        const blob = new Blob([JSON.stringify(content, null, 2) + '\n'], { type: 'application/json' });
+        const a = el('a', { href: URL.createObjectURL(blob), download: 'content.json' }); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      },
+      import() { $('#importFile').click(); },
+      reload() {
+        if (isDirty() && !confirm('Abandonner toutes les modifications non publiées ?')) return;
+        localStorage.removeItem(DRAFT_KEY);
+        load(true);
+      },
+      settings() { openSettings(); }
+    })[act.dataset.act]();
+  });
+  $('#importFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const c = JSON.parse(await f.text());
+      if (!c || typeof c !== 'object' || Array.isArray(c) || !(c.hero || c.stats || c.services)) throw new Error('ce fichier ne ressemble pas à un contenu du site');
+      content = c; renderAll(); changed(); toast('Contenu importé. Vérifiez l’aperçu puis publiez.');
+    } catch (err) { toast('Import impossible : ' + err.message); }
+  });
+
+  /* ---------- preview sizing ---------- */
+  const DEV = { desktop: [1440, 900], tablet: [768, 1024], mobile: [375, 812] };
+  let device = 'desktop';
+  const stage = $('#stage'), pv = $('#preview');
+  function fit() {
+    const [w, h] = DEV[device], pad = 24;
+    const W = pv.clientWidth - pad * 2, Hh = pv.clientHeight - pad * 2;
+    const s = Math.min(1, W / w, Hh / h);
+    stage.style.width = w + 'px'; stage.style.height = h + 'px';
+    stage.style.transform = `translate(${(pv.clientWidth - w * s) / 2}px, ${(pv.clientHeight - h * s) / 2}px) scale(${s})`;
+    $('#dims').textContent = `${w} × ${h} · ${Math.round(s * 100)} %`;
+  }
+  $('#devices').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    device = b.dataset.d;
+    document.querySelectorAll('#devices button').forEach(x => x.classList.toggle('on', x === b));
+    fit();
+  });
+  new ResizeObserver(fit).observe(pv);
+  fit();
+
+  /* ---------- load ---------- */
+  async function load(fresh) {
+    setStatus('', 'Chargement…');
+    let pub = null, err = null;
+    if (hasToken()) {
+      try { pub = await fetchFromGitHub(); } catch (e) { err = e; }
+    }
+    if (!pub) {
+      try {
+        const r = await fetch('content.json', { cache: 'no-store' });
+        if (r.ok) pub = await r.json();
+      } catch (e) { err = err || e; }
+    }
+    if (!pub) {
+      editor.innerHTML = '';
+      bannerNode = null;
+      editor.append(el('div', { class: 'banner err' }, el('p', { html:
+        'Impossible de lire <code>content.json</code>. Ouvrez cette page depuis le site en ligne (ou un serveur local, par exemple <code>npx serve</code>), ' +
+        'ou connectez GitHub via <b>Plus → Connexion GitHub</b>, ou importez un fichier JSON.' })));
+      setStatus('err', 'Contenu introuvable', err ? err.message : '');
+      return;
+    }
+    published = pub;
+    bannerNode = null;
+    let draft = null;
+    if (!fresh) { try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {} }
+    if (draft && JSON.stringify(draft) !== JSON.stringify(pub)) {
+      content = draft;
+      renderAll();
+      banner('', 'Vous avez des modifications non publiées enregistrées sur cet appareil. Elles sont affichées ci-dessous.', 'Les abandonner', () => { localStorage.removeItem(DRAFT_KEY); content = clone(published); renderAll(); changed(); });
+    } else {
+      content = clone(pub);
+      if (!hasToken()) bannerNode = el('div', { class: 'banner info' }, el('p', { text: 'Modifiez les textes à gauche : l’aperçu se met à jour en direct. Pour publier, connectez une fois votre compte GitHub.' }),
+        el('button', { type: 'button', class: 'btn small', text: 'Connecter', onclick: openSettings }));
+      renderAll();
+    }
+    refreshDirty();
+    sendPreview();
+  }
+  load(false);
+})();
+</script>
+</body>
+</html>
