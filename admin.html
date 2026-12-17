@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>KV · Gestion du contenu</title>
+<title>Almou Cargo · Gestion du contenu</title>
 <style>
 @font-face{font-family:Archivo;font-style:normal;font-weight:400 800;font-display:swap;src:url(https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}
@@ -20,7 +20,15 @@ a{color:var(--cobalt)}
 /* top bar */
 .bar{flex:none;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:#fff;border-bottom:1px solid var(--hair);z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
-.brand svg{width:38px;height:auto}
+.wm{display:inline-flex;flex-direction:column;line-height:1;font-size:22px}
+.wm b{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.9}
+.wm i{font-style:normal;font-family:var(--mono);font-size:.27em;letter-spacing:.42em;text-transform:uppercase;margin-top:.28em}
+@font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2) format('woff2')}
+.grp{position:sticky;top:0;z-index:2;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.grp b{color:var(--cobalt);font-weight:500}
+.subbox{border-left:2px solid var(--wash);padding-left:12px;display:flex;flex-direction:column;gap:12px}
+.subbox>.lab{font-size:12px;font-weight:700;color:var(--cobalt)}
+select.in{appearance:auto}
 .brand small{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .status{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .status b{font-weight:600}
@@ -135,10 +143,19 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
 
 <header class="bar">
   <div class="brand">
-    <svg viewBox="0 0 71 31" aria-hidden="true"><path fill="currentColor" d="M0 0H9.4V12.6L19.6 0H30.6L19 13.6L31.2 31H20L12.6 19.8L9.4 23.6V31H0Z"/><path fill="currentColor" d="M32.4 0H43.4L49.9 20.6L56.4 0H67.4L55.6 31H44.2Z"/></svg>
+    <span class="wm"><b>Almou</b><i>Cargo</i></span>
     <small>Gestion du contenu</small>
   </div>
   <div class="status" id="status"><b>Chargement…</b></div>
+  <div class="seg" id="langs" role="group" aria-label="Langue modifiée">
+    <button data-l="fr" class="on">Français</button>
+    <button data-l="en">English</button>
+  </div>
+  <select class="in" id="pageSel" aria-label="Page affichée dans l’aperçu" style="width:auto;height:34px;padding:0 8px;font-size:12.5px">
+    <option value="index.html">Aperçu : accueil</option>
+    <option value="a-propos.html">Aperçu : à propos</option>
+    <option value="mentions-legales.html">Aperçu : mentions légales</option>
+  </select>
   <div class="seg" id="devices" role="group" aria-label="Taille de l’aperçu">
     <button data-d="desktop" class="on">Ordinateur</button>
     <button data-d="tablet">Tablette</button>
@@ -163,7 +180,7 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
 <div class="main">
   <aside class="editor" id="editor" aria-label="Éditeur"></aside>
   <section class="preview" id="preview" aria-label="Aperçu">
-    <div class="stage" id="stage"><iframe id="frame" title="Aperçu du site" src="index.html?preview=1"></iframe></div>
+    <div class="stage" id="stage"><iframe id="frame" title="Aperçu du site" src="index.html?preview=1&amp;lang=fr"></iframe></div>
     <div class="dims" id="dims"></div>
   </section>
 </div>
@@ -247,57 +264,39 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
   };
 
   /* ---------- what can be edited ---------- */
+  const L2 = [['top', 'Au-dessus'], ['bottom', 'En dessous'], ['left', 'À gauche'], ['right', 'À droite']];
   const SCHEMA = [
-    { title: 'Accueil', hint: 'Globe', path: 'hero', fields: [
+    /* ===== texts, one set per language ===== */
+    { group: 'lang', title: 'Accueil', hint: 'Haut de page', path: 'hero', fields: [
       { k: 'overline', label: 'Surtitre bleu' },
       { k: 'headline', label: 'Grand titre', type: 'lines', help: 'Une ligne par champ. 3 lignes courtes donnent le meilleur rendu.' },
       { k: 'lede', label: 'Paragraphe', type: 'textarea' },
-      { k: 'ctaPrimary', label: 'Bouton plein' },
-      { k: 'ctaSecondary', label: 'Bouton contour' }
+      { row: [{ k: 'ctaPrimary', label: 'Bouton plein (devis)' }, { k: 'ctaSecondary', label: 'Bouton contour' }] }
     ] },
-    { title: 'Menu', hint: 'Navigation', path: 'nav', fields: [
-      { k: 'about', label: 'Lien vers la section chiffres' },
-      { k: 'services', label: 'Lien vers la section services' }
+    { group: 'lang', title: 'Menu', hint: 'Navigation', path: '', fields: [
+      { k: 'nav', label: 'Liens du menu', type: 'list', item: 'Lien', titleOf: it => it.label,
+        help: 'Lien vers une section : #services, #fonctionnement, #calculateur, #devis, #faq, #contact. Vers une page : a-propos.html, mentions-legales.html.',
+        fields: [{ row: [{ k: 'label', label: 'Texte' }, { k: 'href', label: 'Destination' }] }],
+        blank: () => ({ label: 'Nouveau lien', href: '#contact' }) }
     ] },
-    { title: 'Globe', hint: 'Ports et routes', path: 'globe', fields: [
-      { k: 'cities', label: 'Ports affichés', type: 'list', item: 'Port', titleOf: it => it.name,
-        help: 'Coordonnées en degrés décimaux. Sud et Ouest en négatif (ex. Santos : −23.96, −46.33).',
-        fields: [
-          { k: 'name', label: 'Nom' },
-          { row: [
-            { k: 'lat', label: 'Latitude', type: 'number', step: 0.01, min: -90, max: 90 },
-            { k: 'lon', label: 'Longitude', type: 'number', step: 0.01, min: -180, max: 180 }
-          ] }
-        ],
-        blank: () => ({ name: 'Nouveau port', lat: 0, lon: 0 }) },
-      { k: 'routes', label: 'Routes (arcs bleus)', type: 'routes' }
-    ] },
-    { title: 'Chiffres clés', hint: 'Section « About »', path: 'stats', fields: [
-      { k: 'photo', label: 'Photo', type: 'image' },
+    { group: 'lang', title: 'Chiffres clés', hint: 'Photo et chiffres', path: 'stats', fields: [
       { k: 'photoAlt', label: 'Description de la photo (accessibilité)' },
       { k: 'headline', label: 'Grand titre', type: 'lines' },
       { k: 'intro', label: 'Paragraphes d’introduction', type: 'paragraphs' },
-      { row: [
-        { k: 'linkServices', label: 'Lien 1 (vers services)' },
-        { k: 'linkNetwork', label: 'Lien 2 (vers le haut)' }
-      ] },
+      { row: [{ k: 'linkServices', label: 'Lien 1 (vers services)' }, { k: 'linkNetwork', label: 'Lien 2 (vers le devis)' }] },
       { k: 'items', label: 'Chiffres', type: 'list', item: 'Chiffre',
         titleOf: it => [it.prefix, it.value, it.suffix].filter(Boolean).join('') + (it.caption ? ' — ' + it.caption : ''),
         fields: [
-          { row3: [
-            { k: 'prefix', label: 'Avant' },
-            { k: 'value', label: 'Valeur' },
-            { k: 'suffix', label: 'Après' }
-          ] },
+          { row3: [{ k: 'prefix', label: 'Avant' }, { k: 'value', label: 'Valeur' }, { k: 'suffix', label: 'Après' }] },
           { k: 'caption', label: 'Légende' },
           { row: [
-            { k: 'count', label: 'Compteur animé', type: 'checkbox', help: 'Seulement pour une valeur numérique (ex. 2500 ou 98.2).' },
+            { k: 'count', label: 'Compteur animé', type: 'checkbox', help: 'Seulement pour une valeur numérique (ex. 45 ou 98.2).' },
             { k: 'decimals', label: 'Décimales', type: 'number', min: 0, max: 3, step: 1 }
           ] }
         ],
         blank: () => ({ value: '100', count: true, decimals: 0, prefix: '', suffix: '+', caption: 'Nouvelle légende' }) }
     ] },
-    { title: 'Services', hint: 'Bande noire', path: 'services', fields: [
+    { group: 'lang', title: 'Services', hint: 'Bande noire', path: 'services', fields: [
       { k: 'giant', label: 'Lettres géantes', help: 'Texte gris qui défile derrière le camion.' },
       { k: 'headline', label: 'Titre', type: 'lines', help: 'La dernière ligne s’affiche en bleu.' },
       { k: 'paragraphs', label: 'Paragraphes', type: 'paragraphs' },
@@ -310,21 +309,183 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
         blank: () => ({ icon: 'box', title: ['Nouveau', 'service'], body: 'Description du service.' }) },
       { k: 'pill', label: 'Bouton en bas de section' }
     ] },
-    { title: 'Médias', hint: 'Vidéo', path: 'services', fields: [
-      { k: 'video1080', label: 'Vidéo grand écran (MP4, 1080p)', type: 'url', help: 'La vidéo est pilotée par le défilement : gardez le même plan (chargement du conteneur puis recul de caméra) pour que la mise en page reste juste.' },
+    { group: 'lang', title: 'Comment ça marche', hint: 'Étapes', path: 'how', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'intro', label: 'Introduction', type: 'textarea' },
+      { k: 'steps', label: 'Étapes', type: 'list', item: 'Étape', titleOf: it => it.title,
+        fields: [{ k: 'title', label: 'Titre' }, { k: 'body', label: 'Texte', type: 'textarea' }],
+        blank: () => ({ title: 'Nouvelle étape', body: '' }) }
+    ] },
+    { group: 'lang', title: 'Calculateur', hint: 'Textes', path: 'calc', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'intro', label: 'Introduction', type: 'textarea' },
+      { sub: 'labels', title: 'Libellés', fields: [
+        { row: [{ k: 'length', label: 'Longueur' }, { k: 'width', label: 'Largeur' }] },
+        { row: [{ k: 'height', label: 'Hauteur' }, { k: 'qty', label: 'Quantité' }] },
+        { row: [{ k: 'addRow', label: 'Bouton ajouter' }, { k: 'remove', label: 'Bouton retirer' }] },
+        { row: [{ k: 'total', label: 'Volume total' }, { k: 'destination', label: 'Destination' }] },
+        { row: [{ k: 'estimate', label: 'Estimation' }, { k: 'fill', label: 'Remplissage' }] },
+        { k: 'priceOnRequest', label: 'Texte quand aucun tarif n’est renseigné' },
+        { k: 'groupageHint', label: 'Conseil pour un petit volume', type: 'textarea' },
+        { k: 'containerHint', label: 'Conseil pour un gros volume', type: 'textarea' },
+        { k: 'cta', label: 'Bouton vers le devis' },
+        { k: 'disclaimer', label: 'Mention sous le résultat', type: 'textarea' }
+      ] }
+    ] },
+    { group: 'lang', title: 'Formulaire de devis', hint: 'Textes', path: 'quote', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'intro', label: 'Introduction', type: 'textarea' },
+      { sub: 'labels', title: 'Champs et messages', fields: [
+        { row: [{ k: 'name', label: 'Nom' }, { k: 'phone', label: 'Téléphone' }] },
+        { row: [{ k: 'email', label: 'E-mail' }, { k: 'destination', label: 'Destination' }] },
+        { row: [{ k: 'mode', label: 'Formule' }, { k: 'goods', label: 'Marchandises' }] },
+        { k: 'modeOptions', label: 'Choix proposés pour « Formule »', type: 'lines' },
+        { row: [{ k: 'volume', label: 'Volume' }, { k: 'weight', label: 'Poids' }] },
+        { row: [{ k: 'date', label: 'Date' }, { k: 'message', label: 'Précisions' }] },
+        { k: 'sourcing', label: 'Case « aide à l’achat »' },
+        { row: [{ k: 'sendWhatsapp', label: 'Bouton WhatsApp' }, { k: 'sendEmail', label: 'Bouton e-mail' }] },
+        { k: 'waIntro', label: 'Début du message WhatsApp' },
+        { k: 'required', label: 'Message « champ obligatoire »' },
+        { k: 'success', label: 'Message après envoi', type: 'textarea' },
+        { k: 'error', label: 'Message en cas d’échec', type: 'textarea' },
+        { k: 'privacy', label: 'Mention de confidentialité', type: 'textarea' },
+        { row: [{ k: 'sending', label: 'Pendant l’envoi' }, { k: 'yes', label: 'Mot « Oui »' }] }
+      ] }
+    ] },
+    { group: 'lang', title: 'FAQ', hint: 'Questions', path: 'faq', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'items', label: 'Questions', type: 'list', item: 'Question', titleOf: it => it.q,
+        fields: [{ k: 'q', label: 'Question' }, { k: 'a', label: 'Réponse', type: 'textarea' }],
+        blank: () => ({ q: 'Nouvelle question ?', a: '' }) }
+    ] },
+    { group: 'lang', title: 'Section contact', hint: 'Textes', path: 'contact', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'intro', label: 'Introduction', type: 'textarea' },
+      { row: [{ k: 'addressLabel', label: 'Titre « adresse »' }, { k: 'mapLink', label: 'Lien carte' }] },
+      { row: [{ k: 'phonesLabel', label: 'Titre « téléphones »' }, { k: 'emailLabel', label: 'Titre « e-mail »' }] },
+      { row: [{ k: 'socialLabel', label: 'Titre « réseaux »' }, { k: 'hoursLabel', label: 'Titre « horaires »' }] },
+      { k: 'hours', label: 'Horaires d’ouverture', type: 'textarea', help: 'Laissez vide pour ne pas afficher d’horaires.' }
+    ] },
+    { group: 'lang', title: 'Pied de page et boutons', hint: 'Footer, WhatsApp, cookies', path: 'footer', fields: [
+      { k: 'tagline', label: 'Phrase de présentation', type: 'textarea' },
+      { row: [{ k: 'navTitle', label: 'Titre colonne 1' }, { k: 'contactTitle', label: 'Titre colonne 2' }] },
+      { row: [{ k: 'legalTitle', label: 'Titre colonne 3' }, { k: 'rights', label: 'Mention de droits' }] },
+      { row: [{ k: 'aboutLink', label: 'Lien « À propos »' }, { k: 'legalLink', label: 'Lien « Mentions légales »' }] }
+    ] },
+    { group: 'lang', title: 'Bouton WhatsApp et menu', hint: 'Petits textes', path: 'ui', fields: [
+      { k: 'whatsapp', label: 'Info-bulle du bouton WhatsApp' },
+      { k: 'whatsappMessage', label: 'Message pré-rempli du bouton WhatsApp', type: 'textarea' },
+      { row: [{ k: 'menu', label: 'Bouton « Menu »' }, { k: 'close', label: 'Bouton « Fermer »' }] },
+      { k: 'cookieText', label: 'Bandeau cookies (Google Analytics seulement)', type: 'textarea' },
+      { row: [{ k: 'cookieAccept', label: 'Bouton accepter' }, { k: 'cookieRefuse', label: 'Bouton refuser' }] }
+    ] },
+    { group: 'lang', title: 'Page À propos', hint: 'a-propos.html', path: 'about', page: 'a-propos.html', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'lede', label: 'Introduction', type: 'textarea' },
+      { k: 'photoAlt', label: 'Description de la photo' },
+      { k: 'sections', label: 'Blocs de texte', type: 'list', item: 'Bloc', titleOf: it => it.title,
+        fields: [{ k: 'title', label: 'Titre' }, { k: 'paragraphs', label: 'Paragraphes', type: 'paragraphs' }],
+        blank: () => ({ title: 'Nouveau bloc', paragraphs: [''] }) },
+      { k: 'commitmentsTitle', label: 'Titre des engagements' },
+      { k: 'commitments', label: 'Engagements', type: 'paragraphs' },
+      { row: [{ k: 'ctaTitle', label: 'Encadré : titre' }, { k: 'ctaButton', label: 'Encadré : bouton' }] },
+      { k: 'ctaText', label: 'Encadré : texte' },
+      { sub: 'meta', title: 'Référencement de la page', fields: [{ k: 'title', label: 'Titre de l’onglet' }, { k: 'description', label: 'Description', type: 'textarea' }] }
+    ] },
+    { group: 'lang', title: 'Mentions légales', hint: 'mentions-legales.html', path: 'legal', page: 'mentions-legales.html', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
+      { k: 'updated', label: 'Date de mise à jour' },
+      { k: 'sections', label: 'Rubriques', type: 'list', item: 'Rubrique', titleOf: it => it.title,
+        help: 'Complétez les mentions marquées [à compléter] (forme juridique, RCCM, NIF, directeur de la publication).',
+        fields: [{ k: 'title', label: 'Titre' }, { k: 'paragraphs', label: 'Paragraphes', type: 'paragraphs' }],
+        blank: () => ({ title: 'Nouvelle rubrique', paragraphs: [''] }) },
+      { sub: 'meta', title: 'Référencement de la page', fields: [{ k: 'title', label: 'Titre de l’onglet' }, { k: 'description', label: 'Description', type: 'textarea' }] }
+    ] },
+    { group: 'lang', title: 'Référencement', hint: 'Google, onglet', path: 'meta', fields: [
+      { k: 'title', label: 'Titre de la page d’accueil' },
+      { k: 'description', label: 'Description pour les moteurs de recherche', type: 'textarea', help: 'Environ 150 caractères.' }
+    ] },
+
+    /* ===== settings shared by both languages ===== */
+    { group: 'settings', title: 'Coordonnées', hint: 'Téléphones, adresse', path: 'contact', fields: [
+      { k: 'whatsapp', label: 'Numéro WhatsApp', help: 'Utilisé par le bouton flottant et le formulaire de devis. Format international, ex. +228 96 10 31 31.' },
+      { k: 'email', label: 'E-mail' },
+      { k: 'address', label: 'Adresse de l’agence', type: 'textarea' },
+      { k: 'mapsUrl', label: 'Lien Google Maps', type: 'url' },
+      { k: 'phones', label: 'Téléphones', type: 'list', item: 'Téléphone', titleOf: it => it.number,
+        fields: [{ k: 'number', label: 'Numéro' }, { k: 'labelFr', label: 'Rôle (français)' }, { k: 'labelEn', label: 'Rôle (anglais)' }],
+        blank: () => ({ number: '+228 ', labelFr: '', labelEn: '' }) },
+      { k: 'social', label: 'Réseaux sociaux', type: 'list', item: 'Lien', titleOf: it => it.label,
+        fields: [{ k: 'label', label: 'Texte' }, { k: 'url', label: 'Adresse', type: 'url' }],
+        blank: () => ({ label: 'Facebook', url: 'https://' }) }
+    ] },
+    { group: 'settings', title: 'Destinations et tarifs', hint: 'Calculateur, devis', path: '', fields: [
+      { k: 'destinations', label: 'Destinations', type: 'list', item: 'Destination', titleOf: it => it.nameFr,
+        help: 'Tarif au m³ : laissez 0 pour afficher « tarif sur demande » dans le calculateur.',
+        fields: [
+          { row: [{ k: 'nameFr', label: 'Nom (français)' }, { k: 'nameEn', label: 'Nom (anglais)' }] },
+          { row: [{ k: 'pricePerCbm', label: 'Tarif au m³', type: 'number', min: 0, step: 1 }, { k: 'maxDays', label: 'Délai max (jours)', type: 'number', min: 0, step: 1 }] }
+        ],
+        blank: () => ({ nameFr: 'Nouvelle destination', nameEn: 'New destination', pricePerCbm: 0, maxDays: 0 }) },
+      { sub: 'calculator', title: 'Calculateur', fields: [
+        { row: [{ k: 'currency', label: 'Devise' }, { k: 'minCbm', label: 'Volume minimum facturé (m³)', type: 'number', min: 0, step: 0.01 }] },
+        { k: 'containers', label: 'Conteneurs comparés', type: 'list', item: 'Conteneur', titleOf: it => it.name,
+          fields: [{ row: [{ k: 'name', label: 'Nom' }, { k: 'cbm', label: 'Volume utile (m³)', type: 'number', min: 0, step: 0.1 }] }],
+          blank: () => ({ name: 'Conteneur', cbm: 30 }) }
+      ] }
+    ] },
+    { group: 'settings', title: 'Envoi du formulaire par e-mail', hint: 'Facultatif', path: 'forms', fields: [
+      { k: 'web3formsKey', label: 'Clé Web3Forms (access key)', help: 'Gratuit sur web3forms.com : saisissez votre e-mail, vous recevez une clé. Sans clé ni Formspree, le bouton e-mail ouvre la messagerie du visiteur.' },
+      { k: 'formspreeUrl', label: 'Ou adresse Formspree', type: 'url', help: 'Ex. https://formspree.io/f/xxxxxxx' }
+    ] },
+    { group: 'settings', title: 'Statistiques de visite', hint: 'Analytics', path: 'analytics', fields: [
+      { k: 'provider', label: 'Outil', type: 'select', options: [['none', 'Aucun'], ['plausible', 'Plausible (sans cookies)'], ['umami', 'Umami (sans cookies)'], ['ga4', 'Google Analytics 4 (avec bandeau cookies)']] },
+      { k: 'plausibleDomain', label: 'Plausible : domaine du site', help: 'Ex. almoucargo.com, tel qu’enregistré sur plausible.io.' },
+      { k: 'plausibleSrc', label: 'Plausible : adresse du script', type: 'url' },
+      { k: 'umamiSrc', label: 'Umami : adresse du script', type: 'url', help: 'Ex. https://cloud.umami.is/script.js' },
+      { k: 'umamiWebsiteId', label: 'Umami : identifiant du site (website ID)' },
+      { k: 'ga4Id', label: 'Google Analytics : identifiant de mesure', help: 'Commence par G-.' }
+    ] },
+    { group: 'settings', title: 'Globe', hint: 'Ports et routes', path: 'globe', fields: [
+      { k: 'cities', label: 'Ports affichés', type: 'list', item: 'Port', titleOf: it => it.nameFr,
+        help: 'Coordonnées en degrés décimaux. Sud et Ouest en négatif.',
+        fields: [
+          { row: [{ k: 'nameFr', label: 'Nom (français)' }, { k: 'nameEn', label: 'Nom (anglais)' }] },
+          { row3: [
+            { k: 'lat', label: 'Latitude', type: 'number', step: 0.01, min: -90, max: 90 },
+            { k: 'lon', label: 'Longitude', type: 'number', step: 0.01, min: -180, max: 180 },
+            { k: 'label', label: 'Étiquette', type: 'select', options: L2 }
+          ] }
+        ],
+        blank: () => ({ nameFr: 'Nouveau port', nameEn: 'New port', lat: 0, lon: 0, label: 'top' }) },
+      { k: 'routes', label: 'Routes (arcs bleus)', type: 'routes' },
+      { k: 'motion', label: 'Mouvement', type: 'select', options: [['sway', 'Balancement autour de la route'], ['spin', 'Rotation continue']] },
+      { row: [
+        { k: 'startLon', label: 'Longitude centrale', type: 'number', step: 1, min: -180, max: 180, help: 'Sur ordinateur.' },
+        { k: 'swayAmplitude', label: 'Amplitude (°)', type: 'number', step: 1, min: 0, max: 60 }
+      ] },
+      { row: [
+        { k: 'swayPeriod', label: 'Durée d’un aller-retour (s)', type: 'number', step: 1, min: 4 },
+        { k: 'speed', label: 'Vitesse en rotation (°/s)', type: 'number', step: 0.1, min: 0 }
+      ] }
+    ] },
+    { group: 'settings', title: 'Images et vidéo', hint: 'Médias', path: 'media', fields: [
+      { k: 'photo', label: 'Photo de la section chiffres', type: 'image' },
+      { k: 'aboutPhoto', label: 'Photo de la page À propos (vide = même photo)', type: 'image' },
+      { k: 'video1080', label: 'Vidéo grand écran (MP4, 1080p)', type: 'url', help: 'La vidéo est pilotée par le défilement : gardez le même plan pour que la mise en page reste juste.' },
       { k: 'video720', label: 'Vidéo petits écrans (MP4, 720p)', type: 'url' },
       { k: 'poster', label: 'Image affichée avant le chargement de la vidéo', type: 'image', poster: true }
     ] },
-    { title: 'Référencement', hint: 'Google, onglet', path: 'meta', fields: [
-      { k: 'title', label: 'Titre de la page' },
-      { k: 'description', label: 'Description pour les moteurs de recherche', type: 'textarea', help: 'Environ 150 caractères.' }
+    { group: 'settings', title: 'Marque', hint: 'Nom', path: '', fields: [
+      { k: 'brand', label: 'Nom de l’entreprise', help: 'Le premier mot s’affiche en grand dans le logo, la suite en petit dessous.' }
     ] }
   ];
 
   /* ---------- state ---------- */
   let content = null, published = null, publishedSha = null;
   const uploads = new Map(); // repo path -> object URL, so the preview can show images before the site is redeployed
-  const openSecs = new Set([0]);
+  const openSecs = new Set(['lang:Accueil']);
+  let editLang = 'fr', page = 'index.html';
 
   /* ---------- status + toast ---------- */
   const statusEl = $('#status'), publishBtn = $('#publishBtn');
@@ -362,10 +523,10 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
       const swap = o => { for (const k in o) { if (typeof o[k] === 'string' && uploads.has(o[k])) o[k] = uploads.get(o[k]); else if (o[k] && typeof o[k] === 'object') swap(o[k]); } };
       swap(c);
     }
-    frame.contentWindow.postMessage({ type: 'kv-content', content: c }, '*');
+    frame.contentWindow.postMessage({ type: 'almou-content', content: c, lang: editLang }, '*');
   }
   window.addEventListener('message', ev => {
-    if (ev.source === frame.contentWindow && ev.data && ev.data.type === 'kv-ready') sendPreview();
+    if (ev.source === frame.contentWindow && ev.data && ev.data.type === 'almou-ready') sendPreview();
   });
   frame.addEventListener('load', () => setTimeout(sendPreview, 50));
 
@@ -471,7 +632,7 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
       arr.forEach((r, i) => {
         const sel = side => {
           const s = el('select', { class: 'in', 'aria-label': side ? 'Arrivée' : 'Départ' });
-          cities().forEach((c, ci) => s.append(el('option', { value: ci, text: c.name || `Port ${ci + 1}` })));
+          cities().forEach((c, ci) => s.append(el('option', { value: ci, text: c.nameFr || c.name || `Port ${ci + 1}` })));
           s.value = r[side];
           s.addEventListener('change', () => { r[side] = +s.value; changed(); });
           return s;
@@ -524,8 +685,22 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
     return fieldWrap(f, thumb, inp, el('div', { class: 'row' }, up, file));
   }
 
+  function selectInput(obj, f) {
+    const sel = el('select', { class: 'in', 'aria-label': f.label });
+    f.options.forEach(([v, t]) => sel.append(el('option', { value: v, text: t })));
+    sel.value = obj[f.k] == null ? f.options[0][0] : obj[f.k];
+    sel.addEventListener('change', () => { obj[f.k] = sel.value; changed(); if (f.onInput) f.onInput(); });
+    return fieldWrap(f, sel);
+  }
   function renderFields(container, obj, fields, onAnyInput, structural) {
     for (const f of fields) {
+      if (f.sub) {
+        if (!obj[f.sub] || typeof obj[f.sub] !== 'object') obj[f.sub] = {};
+        const box = el('div', { class: 'subbox' }, el('div', { class: 'lab', text: f.title }));
+        renderFields(box, obj[f.sub], f.fields, onAnyInput, structural);
+        container.append(box);
+        continue;
+      }
       if (f.row || f.row3) {
         const g = el('div', { class: f.row3 ? 'grid3' : 'grid2' });
         renderFields(g, obj, f.row || f.row3, onAnyInput, structural);
@@ -544,11 +719,12 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
         case 'routes': node = routes(obj, ff); break;
         case 'icon': node = iconPick(obj, ff); break;
         case 'image': node = image(obj, ff); break;
+        case 'select': node = selectInput(obj, ff); break;
         default: node = textInput(obj, ff, false);
       }
       if (onAnyInput) node.addEventListener('input', onAnyInput);
       // renaming a port must refresh the route menus
-      if (structural && f.k === 'name') node.addEventListener('change', renderAll);
+      if (structural && /^name(Fr)?$/.test(f.k)) node.addEventListener('change', renderAll);
       container.append(node);
     }
   }
@@ -561,14 +737,36 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
     const scroll = editor.scrollTop;
     editor.innerHTML = '';
     if (bannerNode) editor.append(bannerNode);
-    SCHEMA.forEach((sec, i) => {
-      if (!content[sec.path] || typeof content[sec.path] !== 'object') content[sec.path] = {};
+    let group = null, n = 0;
+    SCHEMA.forEach(sec => {
+      if (sec.group !== group) {
+        group = sec.group; n = 0;
+        editor.append(group === 'lang'
+          ? el('div', { class: 'grp' }, el('span', { text: 'Textes du site' }), el('b', { text: editLang === 'fr' ? 'Version française' : 'English version' }))
+          : el('div', { class: 'grp' }, el('span', { text: 'Réglages communs' }), el('b', { text: 'Toutes les langues' })));
+      }
+      n++;
+      const rootKey = group === 'lang' ? editLang : 'settings';
+      if (!content[rootKey] || typeof content[rootKey] !== 'object') content[rootKey] = {};
+      let obj = content[rootKey];
+      if (sec.path) {
+        if (!obj[sec.path] || typeof obj[sec.path] !== 'object' || Array.isArray(obj[sec.path])) obj[sec.path] = {};
+        obj = obj[sec.path];
+      }
+      const key = group + ':' + sec.title;
       const body = el('div', { class: 'sec-body' });
-      renderFields(body, content[sec.path], sec.fields);
-      const d = el('details', { class: 'sec', open: openSecs.has(i) },
-        el('summary', {}, el('span', { class: 'num', text: String(i + 1).padStart(2, '0') }), sec.title, el('span', { class: 'hint', text: sec.hint })),
+      renderFields(body, obj, sec.fields);
+      const d = el('details', { class: 'sec', open: openSecs.has(key) },
+        el('summary', {}, el('span', { class: 'num', text: String(n).padStart(2, '0') }), sec.title, el('span', { class: 'hint', text: sec.hint })),
         body);
-      d.addEventListener('toggle', () => { d.open ? openSecs.add(i) : openSecs.delete(i); });
+      d.addEventListener('toggle', () => {
+        if (d.open) {
+          openSecs.add(key);
+          // show the matching page in the preview
+          const want = sec.page || (group === 'lang' && !sec.page ? 'index.html' : null);
+          if (want && want !== page) setPage(want);
+        } else openSecs.delete(key);
+      });
       editor.append(d);
     });
     editor.scrollTop = scroll;
@@ -744,9 +942,22 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
     if (!f) return;
     try {
       const c = JSON.parse(await f.text());
-      if (!c || typeof c !== 'object' || Array.isArray(c) || !(c.hero || c.stats || c.services)) throw new Error('ce fichier ne ressemble pas à un contenu du site');
+      if (!c || typeof c !== 'object' || Array.isArray(c) || !(c.fr || c.en || c.settings)) throw new Error('ce fichier ne ressemble pas à un contenu du site');
       content = c; renderAll(); changed(); toast('Contenu importé. Vérifiez l’aperçu puis publiez.');
     } catch (err) { toast('Import impossible : ' + err.message); }
+  });
+
+  /* ---------- language and page ---------- */
+  function setPage(pg) {
+    page = pg; $('#pageSel').value = pg;
+    frame.src = `${pg}?preview=1&lang=${editLang}`;
+  }
+  $('#pageSel').addEventListener('change', e => setPage(e.target.value));
+  $('#langs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.l === editLang) return;
+    editLang = b.dataset.l;
+    document.querySelectorAll('#langs button').forEach(x => x.classList.toggle('on', x === b));
+    renderAll(); sendPreview();
   });
 
   /* ---------- preview sizing ---------- */

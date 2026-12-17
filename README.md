@@ -1,50 +1,59 @@
-# KV Freight
+# Almou Cargo
 
-Landing page en un seul fichier (`index.html`), sans framework ni étape de build.
+Site vitrine d'Almou Cargo : fret maritime Chine → Lomé (Togo) et Cotonou (Bénin), en groupage (CBM) ou en conteneur complet.
+C'est un site statique, sans framework ni étape de build, en français par défaut avec une version anglaise (bouton FR / EN).
+
+## Pages et fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Accueil : globe, chiffres clés, services, comment ça marche, calculateur de volume, devis, FAQ, contact |
+| `a-propos.html` | Page À propos |
+| `mentions-legales.html` | Mentions légales |
+| `admin.html` | Gestion du contenu (CMS) |
+| `content.json` | Tout le contenu du site (textes FR et EN, plus les réglages communs) |
+| `assets/site.js`, `assets/site.css` | Sections partagées : menu, pied de page, bouton WhatsApp, formulaire, calculateur, statistiques |
+
+## Tester sur votre ordinateur
+
+Depuis le dossier du projet :
+
+```bash
+python -m http.server 8000
+```
+
+Ouvrez ensuite http://localhost:8000/. Ouvrir les fichiers directement (double-clic) ne marche pas, car le site doit charger `content.json`.
 
 ## Modifier le contenu (CMS)
 
-Tous les textes, chiffres, cartes de services, ports du globe, photos et vidéos sont dans **`content.json`**.
-Le site lit ce fichier au chargement. Vous n’avez pas besoin de l’éditer à la main : utilisez **`admin.html`**.
-
 1. Ouvrez `https://<votre-site>/admin.html`.
-2. Modifiez les champs à gauche. L’aperçu à droite se met à jour en direct (ordinateur, tablette ou mobile).
-   Vos modifications sont gardées dans le navigateur tant qu’elles ne sont pas publiées.
-3. Cliquez sur **Publier**. Le CMS enregistre `content.json` dans le dépôt GitHub (un commit), et le site
-   hébergé se met à jour tout seul, généralement en une à deux minutes.
+2. Choisissez la langue en haut (**Français** ou **English**). Les textes de chaque langue sont séparés.
+   Les **réglages communs** (téléphones, tarifs, globe, images…) valent pour les deux langues.
+3. Modifiez les champs à gauche. L'aperçu à droite se met à jour en direct. La liste « Aperçu » permet d'afficher la page d'accueil, À propos ou Mentions légales.
+4. Cliquez sur **Publier**. Le CMS enregistre `content.json` dans le dépôt GitHub, et le site hébergé se met à jour en une à deux minutes.
 
 ### Première connexion (une seule fois par appareil)
 
-La publication passe par l’API GitHub avec un jeton personnel, sans serveur :
-
 1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. *Repository access* : uniquement ce dépôt. *Permissions* : **Contents : Read and write**, rien d’autre.
+2. *Repository access* : uniquement ce dépôt. *Permissions* : **Contents : Read and write**, rien d'autre.
 3. Dans `admin.html` : **Plus → Connexion GitHub…**, collez le jeton, vérifiez propriétaire / dépôt / branche, puis **Tester**.
 
-Le jeton reste dans le navigateur (session, ou appareil si vous cochez « Se souvenir »). Quiconque n’a pas de
-jeton peut ouvrir `admin.html` mais ne peut rien publier.
+Le jeton reste dans le navigateur. Sans jeton, on peut ouvrir `admin.html`, mais pas publier.
 
-### Ce que vous pouvez modifier
+## Réglages à compléter
 
-| Section | Contenu |
-|---|---|
-| Accueil | surtitre, grand titre (lignes), paragraphe, libellés des deux boutons |
-| Menu | libellés des deux liens |
-| Globe | ports (nom, latitude, longitude) et routes entre eux |
-| Chiffres clés | photo (URL ou téléversement), grand titre, introduction, liens, chiffres (ajout, suppression, ordre, compteur animé, décimales, préfixe/suffixe) |
-| Services | lettres géantes, titre (dernière ligne en bleu), paragraphes, cartes (icône, titre, texte ; ajout, suppression, ordre), bouton |
-| Médias | vidéos 1080p/720p et image d’attente |
-| Référencement | titre de l’onglet, description |
+Tout se fait dans `admin.html`, section **Réglages communs** :
 
-Autres actions (menu **Plus**) : télécharger ou importer le contenu en JSON, annuler les modifications non publiées.
+- **Destinations et tarifs** : prix par m³ (CBM) pour Lomé et Cotonou. À 0, le calculateur affiche « tarif sur demande ».
+  Vous pouvez aussi régler le volume minimum facturé, la devise et la capacité des conteneurs.
+- **Coordonnées** : téléphones, numéro WhatsApp (utilisé par le bouton flottant et le formulaire de devis), e-mail, adresse, lien Google Maps, pages Facebook.
+- **Envoi du formulaire par e-mail** (facultatif). Par défaut, une demande de devis s'ouvre dans WhatsApp, déjà rédigée.
+  Pour la recevoir aussi par e-mail, créez une clé gratuite sur web3forms.com (avec almoucargo@gmail.com) et collez-la ici.
+  Formspree est aussi accepté. Sans l'un ni l'autre, le bouton e-mail ouvre la messagerie du visiteur.
+- **Statistiques de visite** : choisissez Plausible, Umami ou Google Analytics 4, puis renseignez le domaine ou l'identifiant.
+  Avec Google Analytics, un bandeau de consentement aux cookies s'affiche. Les statistiques ne comptent pas les visites de l'aperçu du CMS.
+- **Mentions légales** (section Textes du site) : remplacez les « [à compléter] » par le numéro RCCM, le NIF et le nom du directeur de la publication.
 
-### Bon à savoir
+## Mettre en ligne (GitHub Pages)
 
-- Les images téléversées sont enregistrées dans `assets/` du dépôt.
-- La vidéo est pilotée par le défilement et la mise en page est calée sur son plan : une autre vidéo doit garder le même cadrage.
-- Le HTML contient aussi les textes d’origine, affichés si `content.json` ne peut pas être lu (par exemple en ouvrant `index.html` directement depuis le disque). Pour tester en local, servez le dossier : `npx serve` ou `python3 -m http.server`.
-
-## Divers
-
-- `?rec=1` active le mode enregistrement (`window.__recTime(video, t)`).
-- Les points du globe sont précalculés à partir de `land-50m.json` (world-atlas) et intégrés dans `#landdots`.
+Dépôt GitHub → **Settings → Pages** → *Deploy from a branch* → choisissez la branche et le dossier `/ (root)`.
