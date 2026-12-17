@@ -121,10 +121,7 @@
     },
     "media": {
       "photo": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85",
-      "aboutPhoto": "",
-      "video1080": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4",
-      "video720": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4",
-      "poster": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+      "aboutPhoto": ""
     }
   },
   "fr": {
@@ -176,12 +173,12 @@
       "overline": "Fret maritime",
       "headline": [
         "De la Chine",
-        "à Lomé",
-        "et Cotonou"
+        "à Lomé et Cotonou"
       ],
       "lede": "Groupage au mètre cube ou conteneur complet : nous recevons vos marchandises en Chine et les acheminons par mer jusqu’à Lomé et Cotonou.",
       "ctaPrimary": "Demander un devis",
-      "ctaSecondary": "Nos services"
+      "ctaSecondary": "Nos services",
+      "destDays": "Jusqu’à {n} jours de transit"
     },
     "stats": {
       "photoAlt": "Vue aérienne d’un port à conteneurs",
@@ -238,7 +235,9 @@
           "suffix": "",
           "caption": "Groupage au mètre cube, ou conteneur complet"
         }
-      ]
+      ],
+      "overline": "Qui sommes-nous",
+      "photoTag": "Depuis 2023"
     },
     "services": {
       "giant": "Nos services",
@@ -293,7 +292,9 @@
           "body": "Délais indicatifs : 45 jours maximum vers Lomé, 60 jours maximum vers Cotonou, reconfirmés avant chaque expédition."
         }
       ],
-      "pill": "Demander un devis"
+      "pill": "Demander un devis",
+      "ctaTitle": "Un envoi à préparer ?",
+      "ctaText": "Dites-nous ce que vous expédiez et vers quelle ville : nous revenons vers vous avec un tarif."
     },
     "how": {
       "overline": "Fonctionnement",
@@ -582,12 +583,12 @@
       "overline": "Sea freight",
       "headline": [
         "From China",
-        "to Lomé",
-        "and Cotonou"
+        "to Lomé and Cotonou"
       ],
       "lede": "By the cubic metre or in a full container: we receive your goods in China and ship them by sea to Lomé and Cotonou.",
       "ctaPrimary": "Get a quote",
-      "ctaSecondary": "Our services"
+      "ctaSecondary": "Our services",
+      "destDays": "Up to {n} days in transit"
     },
     "stats": {
       "photoAlt": "Aerial view of a container port",
@@ -644,7 +645,9 @@
           "suffix": "",
           "caption": "Shared container by the cubic metre, or full container"
         }
-      ]
+      ],
+      "overline": "Who we are",
+      "photoTag": "Since 2023"
     },
     "services": {
       "giant": "Our services",
@@ -699,7 +702,9 @@
           "body": "Indicative transit: up to 45 days to Lomé and up to 60 days to Cotonou, reconfirmed before every shipment."
         }
       ],
-      "pill": "Get a quote"
+      "pill": "Get a quote",
+      "ctaTitle": "Planning a shipment?",
+      "ctaText": "Tell us what you are shipping and where to: we will come back to you with a rate."
     },
     "how": {
       "overline": "How it works",

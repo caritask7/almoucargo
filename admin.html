@@ -268,10 +268,11 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
   const SCHEMA = [
     /* ===== texts, one set per language ===== */
     { group: 'lang', title: 'Accueil', hint: 'Haut de page', path: 'hero', fields: [
-      { k: 'overline', label: 'Surtitre bleu' },
-      { k: 'headline', label: 'Grand titre', type: 'lines', help: 'Une ligne par champ. 3 lignes courtes donnent le meilleur rendu.' },
+      { k: 'overline', label: 'Surtitre orange' },
+      { k: 'headline', label: 'Grand titre', type: 'lines', help: 'Une ligne par champ. La dernière ligne s’affiche en orange.' },
       { k: 'lede', label: 'Paragraphe', type: 'textarea' },
-      { row: [{ k: 'ctaPrimary', label: 'Bouton plein (devis)' }, { k: 'ctaSecondary', label: 'Bouton contour' }] }
+      { row: [{ k: 'ctaPrimary', label: 'Bouton orange (devis)', help: 'Repris aussi dans l’en-tête.' }, { k: 'ctaSecondary', label: 'Bouton contour' }] },
+      { k: 'destDays', label: 'Délai sous chaque destination', help: '{n} est remplacé par le délai maximum réglé dans « Destinations et tarifs ».' }
     ] },
     { group: 'lang', title: 'Menu', hint: 'Navigation', path: '', fields: [
       { k: 'nav', label: 'Liens du menu', type: 'list', item: 'Lien', titleOf: it => it.label,
@@ -279,11 +280,12 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
         fields: [{ row: [{ k: 'label', label: 'Texte' }, { k: 'href', label: 'Destination' }] }],
         blank: () => ({ label: 'Nouveau lien', href: '#contact' }) }
     ] },
-    { group: 'lang', title: 'Chiffres clés', hint: 'Photo et chiffres', path: 'stats', fields: [
+    { group: 'lang', title: 'Présentation et chiffres clés', hint: 'Photo, texte, chiffres', path: 'stats', fields: [
+      { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'photoTag', label: 'Étiquette sur la photo' }] },
       { k: 'photoAlt', label: 'Description de la photo (accessibilité)' },
-      { k: 'headline', label: 'Grand titre', type: 'lines' },
+      { k: 'headline', label: 'Titre', type: 'lines', help: 'Les lignes sont mises bout à bout.' },
       { k: 'intro', label: 'Paragraphes d’introduction', type: 'paragraphs' },
-      { row: [{ k: 'linkServices', label: 'Lien 1 (vers services)' }, { k: 'linkNetwork', label: 'Lien 2 (vers le devis)' }] },
+      { row: [{ k: 'linkNetwork', label: 'Bouton orange (vers le devis)' }, { k: 'linkServices', label: 'Bouton contour (vers les services)' }] },
       { k: 'items', label: 'Chiffres', type: 'list', item: 'Chiffre',
         titleOf: it => [it.prefix, it.value, it.suffix].filter(Boolean).join('') + (it.caption ? ' — ' + it.caption : ''),
         fields: [
@@ -296,18 +298,22 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
         ],
         blank: () => ({ value: '100', count: true, decimals: 0, prefix: '', suffix: '+', caption: 'Nouvelle légende' }) }
     ] },
-    { group: 'lang', title: 'Services', hint: 'Bande noire', path: 'services', fields: [
-      { k: 'giant', label: 'Lettres géantes', help: 'Texte gris qui défile derrière le camion.' },
-      { k: 'headline', label: 'Titre', type: 'lines', help: 'La dernière ligne s’affiche en bleu.' },
-      { k: 'paragraphs', label: 'Paragraphes', type: 'paragraphs' },
+    { group: 'lang', title: 'Services', hint: 'Cartes', path: 'services', fields: [
+      { k: 'giant', label: 'Surtitre' },
+      { k: 'headline', label: 'Titre', type: 'lines', help: 'Les lignes sont mises bout à bout.' },
+      { k: 'paragraphs', label: 'Introduction', type: 'paragraphs' },
       { k: 'cards', label: 'Cartes de services', type: 'list', item: 'Carte', titleOf: it => (it.title || []).join(' '),
         fields: [
           { k: 'icon', label: 'Icône', type: 'icon' },
-          { k: 'title', label: 'Titre', type: 'lines', help: 'Deux lignes courtes.' },
+          { k: 'title', label: 'Titre', type: 'lines', help: 'Les lignes sont mises bout à bout.' },
           { k: 'body', label: 'Texte', type: 'textarea' }
         ],
         blank: () => ({ icon: 'box', title: ['Nouveau', 'service'], body: 'Description du service.' }) },
-      { k: 'pill', label: 'Bouton en bas de section' }
+      { sub: '', title: 'Dernière carte (bleu marine)', fields: [
+        { k: 'ctaTitle', label: 'Titre' },
+        { k: 'ctaText', label: 'Texte', type: 'textarea' },
+        { k: 'pill', label: 'Bouton (vers le devis)' }
+      ] }
     ] },
     { group: 'lang', title: 'Comment ça marche', hint: 'Étapes', path: 'how', fields: [
       { row: [{ k: 'overline', label: 'Surtitre' }, { k: 'title', label: 'Titre' }] },
@@ -458,10 +464,10 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
           ] }
         ],
         blank: () => ({ nameFr: 'Nouveau port', nameEn: 'New port', lat: 0, lon: 0, label: 'top' }) },
-      { k: 'routes', label: 'Routes (arcs bleus)', type: 'routes' },
-      { k: 'motion', label: 'Mouvement', type: 'select', options: [['sway', 'Balancement autour de la route'], ['spin', 'Rotation continue']] },
+      { k: 'routes', label: 'Routes (arcs orange)', type: 'routes' },
+      { k: 'motion', label: 'Mouvement', type: 'select', options: [['sway', 'Balancement autour des routes'], ['spin', 'Rotation continue']] },
       { row: [
-        { k: 'startLon', label: 'Longitude centrale', type: 'number', step: 1, min: -180, max: 180, help: 'Sur ordinateur.' },
+        { k: 'startLon', label: 'Longitude de départ', type: 'number', step: 1, min: -180, max: 180, help: 'Rotation continue seulement. En balancement, le globe se centre tout seul sur les routes.' },
         { k: 'swayAmplitude', label: 'Amplitude (°)', type: 'number', step: 1, min: 0, max: 60 }
       ] },
       { row: [
@@ -469,12 +475,9 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
         { k: 'speed', label: 'Vitesse en rotation (°/s)', type: 'number', step: 0.1, min: 0 }
       ] }
     ] },
-    { group: 'settings', title: 'Images et vidéo', hint: 'Médias', path: 'media', fields: [
-      { k: 'photo', label: 'Photo de la section chiffres', type: 'image' },
-      { k: 'aboutPhoto', label: 'Photo de la page À propos (vide = même photo)', type: 'image' },
-      { k: 'video1080', label: 'Vidéo grand écran (MP4, 1080p)', type: 'url', help: 'La vidéo est pilotée par le défilement : gardez le même plan pour que la mise en page reste juste.' },
-      { k: 'video720', label: 'Vidéo petits écrans (MP4, 720p)', type: 'url' },
-      { k: 'poster', label: 'Image affichée avant le chargement de la vidéo', type: 'image', poster: true }
+    { group: 'settings', title: 'Photos', hint: 'Images', path: 'media', fields: [
+      { k: 'photo', label: 'Photo de la section Présentation', type: 'image', help: 'Idéalement une vraie photo : entrepôt, conteneurs, équipe. Format paysage.' },
+      { k: 'aboutPhoto', label: 'Photo de la page À propos (vide = même photo)', type: 'image' }
     ] },
     { group: 'settings', title: 'Marque', hint: 'Nom', path: '', fields: [
       { k: 'brand', label: 'Nom de l’entreprise', help: 'Le premier mot s’affiche en grand dans le logo, la suite en petit dessous.' }
@@ -694,10 +697,11 @@ dialog::backdrop{background:rgba(17,17,17,.35)}
   }
   function renderFields(container, obj, fields, onAnyInput, structural) {
     for (const f of fields) {
-      if (f.sub) {
-        if (!obj[f.sub] || typeof obj[f.sub] !== 'object') obj[f.sub] = {};
+      if (f.sub != null) {
+        // sub: '' groups fields of the same object in a box
+        if (f.sub && (!obj[f.sub] || typeof obj[f.sub] !== 'object')) obj[f.sub] = {};
         const box = el('div', { class: 'subbox' }, el('div', { class: 'lab', text: f.title }));
-        renderFields(box, obj[f.sub], f.fields, onAnyInput, structural);
+        renderFields(box, f.sub ? obj[f.sub] : obj, f.fields, onAnyInput, structural);
         container.append(box);
         continue;
       }
