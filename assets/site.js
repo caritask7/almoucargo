@@ -28,6 +28,26 @@
   const href = h => (!h ? '#' : (h.charAt(0) === '#' && !onHome) ? 'index.html' + h : h);
   const safeUrl = u => /^(https?:|mailto:|tel:|#|[\w./-]+(\.html)?(#[\w-]*)?$)/i.test(String(u || '').trim()) ? String(u).trim() : '#';
 
+  H.classList.add('js');
+  const ICONS = {
+    plane: '<path d="M19 4C20.4 4 21 5.6 21 7V15L33 22V25L21 21.5V28.5L24.5 31V33.5L19 32L13.5 33.5V31L17 28.5V21.5L5 25V22L17 15V7C17 5.6 17.6 4 19 4Z"/>',
+    ship: '<path d="M5 23H33L29.5 29H8.5Z"/><path d="M10 23V16H19V23"/><path d="M13 16V12H16V16"/><path d="M22 23V18H29V23"/><path d="M4 33.5Q7.75 31 11.5 33.5T19 33.5T26.5 33.5T34 33.5"/>',
+    customs: '<path d="M10 4.5H24L30 10.5V33.5H10Z"/><path d="M24 4.5V10.5H30"/><path d="M14.5 20.5L18 24L25 16.5"/><path d="M14.5 28.5H25.5"/>',
+    warehouse: '<path d="M4 15L19 6L34 15"/><path d="M7 13.5V33H31V13.5"/><path d="M13 33V21H25V33"/><path d="M13 25H25M13 29H25"/>',
+    crane: '<path d="M19 3.5V8"/><path d="M16 8H22V12H16Z"/><path d="M19 12V15.5C19 17.6 22.2 17.6 22.2 15.5"/><path d="M19 18L9.5 25.5M19 18L28.5 25.5"/><path d="M7.5 25.5H30.5V33.5H7.5Z"/><path d="M15 25.5V33.5M23 25.5V33.5"/>',
+    truck: '<path d="M3.5 10.5H23.5V27.5H3.5Z"/><path d="M23.5 15.5H30L34.5 21V27.5H23.5"/><circle cx="10" cy="29" r="3"/><circle cx="28" cy="29" r="3"/>',
+    rail: '<path d="M11 4.5H27C29.5 4.5 31 6 31 8.5V24.5C31 26.5 29.5 28 27.5 28H10.5C8.5 28 7 26.5 7 24.5V8.5C7 6 8.5 4.5 11 4.5Z"/><path d="M7 17H31"/><path d="M12.5 22.5H13.5M24.5 22.5H25.5"/><path d="M12 28L8 34M26 28L30 34M10 31.5H28"/>',
+    box: '<path d="M19 4.5L33 11.5V26.5L19 33.5L5 26.5V11.5Z"/><path d="M5 11.5L19 18.5L33 11.5M19 18.5V33.5"/><path d="M12 8L26 15"/>',
+    globe: '<circle cx="19" cy="19" r="14.5"/><path d="M4.5 19H33.5"/><path d="M19 4.5C23 8.5 25 13.5 25 19S23 29.5 19 33.5C15 29.5 13 24.5 13 19S15 8.5 19 4.5Z"/>',
+    clock: '<circle cx="19" cy="19" r="14.5"/><path d="M19 10V19L25 23"/>',
+    shield: '<path d="M19 4L31 8.5V18C31 25.5 26 30.5 19 34C12 30.5 7 25.5 7 18V8.5Z"/><path d="M13.5 19L17.5 23L25 15"/>',
+    chart: '<path d="M5 33.5H33"/><path d="M9 28V20M16 28V13M23 28V17M30 28V7"/>',
+    pin: '<path d="M19 34C19 34 30 23.5 30 15.5C30 9.4 25.1 4.5 19 4.5S8 9.4 8 15.5C8 23.5 19 34 19 34Z"/><circle cx="19" cy="15.5" r="4"/>',
+    phone: '<path d="M9 5H14.5L17 12L13.5 14.5C15 18 20 23 23.5 24.5L26 21L33 23.5V29C33 31.2 31.2 33 29 33C17 33 5 21 5 9C5 6.8 6.8 5 9 5Z"/>',
+    mail: '<path d="M5 9.5H33V29.5H5Z"/><path d="M5 10L19 21L33 10"/>'
+  };
+  const icon = k => `<svg viewBox="0 0 38 38" aria-hidden="true">${ICONS[k] || ICONS.box}</svg>`;
+  const MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f26b1d"/><rect x="8" y="13" width="24" height="15" rx="2" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M14 16.5v8M20 16.5v8M26 16.5v8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3.2 29l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.2 0 13-5.7 13-12.8C29 8.7 23.2 3 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.8C5.1 9.9 10 5.2 16 5.2s10.9 4.7 10.9 10.6S22 26.6 16 26.6zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.3 1.5.5 2 .7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
 
   /* ---------------- view for the home page engine ---------------- */
@@ -43,7 +63,6 @@
       cities: list(g.cities).map(c => ({ name: nm(c, 'name'), lat: c.lat, lon: c.lon, label: c.label }))
     };
     v.stats = Object.assign({}, v.stats, { photo: md.photo });
-    v.services = Object.assign({}, v.services, { video1080: md.video1080, video720: md.video720, poster: md.poster });
     if (Array.isArray(v.nav)) v.nav = v.nav.map(n => ({ label: n.label, href: href(safeUrl(n.href)) }));
     return v;
   }
@@ -59,7 +78,7 @@
   function renderBrand() {
     const brand = S().brand || 'Almou Cargo';
     const parts = brand.trim().split(/\s+/);
-    $$('.wm').forEach(w => { w.innerHTML = `<b>${esc(parts[0])}</b>${parts.length > 1 ? `<i>${esc(parts.slice(1).join(' '))}</i>` : ''}`; w.setAttribute('aria-label', brand); });
+    $$('.wm').forEach(w => { w.innerHTML = `${MARK}<span><b>${esc(parts[0])}</b>${parts.length > 1 ? ` <i>${esc(parts.slice(1).join(' '))}</i>` : ''}</span>`; w.setAttribute('aria-label', brand); });
   }
 
   function renderLangSwitches() {
@@ -85,7 +104,7 @@
     m.setAttribute('aria-label', ui.menu || 'Menu');
     m.innerHTML = `<div class="mnav-top"><a class="wm" href="${onHome ? '#top' : 'index.html'}"></a><button type="button" class="mnav-close">${esc(ui.close || 'Fermer')}</button></div>
       <ul>${nav.map(n => `<li><a href="${esc(href(safeUrl(n.href)))}">${esc(n.label)}</a></li>`).join('')}</ul>
-      <div class="mnav-foot"><div class="lang-sw"></div>
+      <div class="mnav-foot"><a class="pbtn" href="${esc(href('#devis'))}">${esc((L().hero || {}).ctaPrimary || '')}</a><div class="lang-sw"></div>
         ${phone ? `<a href="${tel(phone.number)}">${esc(phone.number)}</a>` : ''}
         ${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</div>`;
     renderBrand(); renderLangSwitches();
@@ -94,7 +113,7 @@
   function closeMenu() { const m = $('.mnav'); if (!m || m.hidden) return; m.hidden = true; D.body.style.overflow = ''; }
   D.addEventListener('click', e => {
     if (e.target.closest('.menu-btn')) { e.preventDefault(); openMenu(); return; }
-    if (e.target.closest('.mnav-close') || e.target.closest('.mnav ul a') || (e.target.closest('.mnav .wm'))) closeMenu();
+    if (e.target.closest('.mnav-close') || e.target.closest('.mnav ul a') || e.target.closest('.mnav-foot .pbtn') || (e.target.closest('.mnav .wm'))) closeMenu();
   });
   D.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
@@ -136,14 +155,87 @@
     H.lang = lang;
   }
 
-  /* ---------------- home: how it works ---------------- */
-  function head(o) {
-    return `<p class="ov">${esc(o.overline)}</p><h2 class="ttl">${esc(o.title)}</h2>${o.intro ? `<p class="lead-p">${esc(o.intro)}</p>` : ''}`;
+  /* ---------------- header (every page) ---------------- */
+  function renderHeader() {
+    const h = $('header.top'); if (!h) return;
+    const nav = list(L().nav), hero = L().hero || {};
+    h.innerHTML = `<div class="top-in"><a class="wm" href="${onHome ? '#top' : 'index.html'}"></a>
+      <nav class="top-nav" aria-label="Menu">${nav.map(n => { const u = href(safeUrl(n.href)); const cur = PAGE === 'about' && /a-propos\.html$/.test(u); return `<a href="${esc(u)}"${cur ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`; }).join('')}</nav>
+      <div class="top-tools"><div class="lang-sw"></div>
+        <a class="pbtn sm top-cta" href="${esc(href('#devis'))}">${esc(hero.ctaPrimary || '')}</a>
+        <button type="button" class="menu-btn"></button></div></div>`;
   }
+  const onScroll = () => { const h = $('header.top'); if (h) h.classList.toggle('scrolled', scrollY > 8); };
+  addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------------- section heads ---------------- */
+  function head(o, center) {
+    return `<div class="${center ? 'head-c' : 'head'}"><p class="ov">${esc(o.overline)}</p><h2 class="ttl">${esc(o.title)}</h2>${o.intro ? `<p class="lead-p">${esc(o.intro)}</p>` : ''}</div>`;
+  }
+  const joinLines = v => list(v).join(' ').replace(/\s+/g, ' ').trim();
+
+  /* ---------------- home: hero ---------------- */
+  function renderHero() {
+    const el = $('.hero .copy'); if (!el) return;
+    const h = L().hero || {}, dests = list(S().destinations);
+    const lines = list(h.headline);
+    el.innerHTML = `<p class="ov">${esc(h.overline)}</p>
+      <h1>${lines.map(l => `<span class="ln">${esc(l)}</span>`).join(' ')}</h1>
+      <p class="lede">${esc(h.lede)}</p>
+      <div class="btns"><a class="pbtn" href="#devis">${esc(h.ctaPrimary)}</a>${h.ctaSecondary ? `<a class="pbtn ghost" href="#services">${esc(h.ctaSecondary)}</a>` : ''}</div>
+      ${dests.length ? `<div class="dests">${dests.map(d => `<div class="dest"><i>${icon('ship')}</i><div><b>${esc(nm(d, 'name'))}</b>${+d.maxDays > 0 && h.destDays ? `<small>${esc(String(h.destDays).replace('{n}', num(+d.maxDays)))}</small>` : ''}</div></div>`).join('')}</div>` : ''}`;
+  }
+
+  /* ---------------- home: presentation + key figures ---------------- */
+  function renderPresentation() {
+    const el = $('#presentation'); if (!el) return;
+    const st = L().stats || {}, md = S().media || {};
+    const items = list(st.items);
+    el.innerHTML = `<div class="wrap">
+      <div class="intro-grid">
+        <div class="photo rv" role="img" aria-label="${esc(st.photoAlt)}">${md.photo ? `<div style="background-image:url('${esc(String(md.photo).replace(/'/g, '%27'))}')"></div>` : ''}${st.photoTag ? `<span class="tag">${esc(st.photoTag)}</span>` : ''}</div>
+        <div class="intro-txt rv">
+          ${st.overline ? `<p class="ov">${esc(st.overline)}</p>` : ''}
+          <h2 class="ttl">${esc(joinLines(st.headline))}</h2>
+          ${list(st.intro).map(p => `<p class="ps">${esc(p)}</p>`).join('')}
+          <div class="acts">${st.linkNetwork ? `<a class="pbtn" href="#devis">${esc(st.linkNetwork)}</a>` : ''}${st.linkServices ? `<a class="pbtn line" href="#services">${esc(st.linkServices)}</a>` : ''}</div>
+        </div>
+      </div>
+      ${items.length ? `<ul class="figs">${items.map(it => {
+        const val = String(it.value == null ? '' : it.value), isNum = it.count && /^-?\d+(\.\d+)?$/.test(val.trim());
+        return `<li class="fig rv"><div class="n"${isNum ? ` data-to="${esc(val)}" data-dec="${+it.decimals || 0}" data-pre="${esc(it.prefix || '')}" data-suf="${esc(it.suffix || '')}"` : ''}>${esc((it.prefix || '') + (isNum ? num(+val, +it.decimals || 0) : val) + (it.suffix || ''))}</div><div class="c">${esc(it.caption)}</div></li>`;
+      }).join('')}</ul>` : ''}
+    </div>`;
+  }
+  function countUp(el) {
+    const to = +el.dataset.to, dec = +el.dataset.dec || 0, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+    if (!isFinite(to) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now(), dur = 1400;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = pre + num(to * e, dec) + suf;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------------- home: services ---------------- */
+  function renderServices() {
+    const el = $('#services'); if (!el) return;
+    const sv = L().services || {};
+    el.innerHTML = `<div class="wrap">
+      ${head({ overline: sv.giant, title: joinLines(sv.headline), intro: list(sv.paragraphs).join(' ') }, true)}
+      <div class="svc-grid">
+        ${list(sv.cards).map(cd => `<article class="svc rv"><div class="ic">${icon(cd.icon)}</div><h3>${esc(joinLines(cd.title))}</h3><p>${esc(cd.body)}</p></article>`).join('')}
+        ${sv.ctaTitle || sv.pill ? `<article class="svc cta rv"><h3>${esc(sv.ctaTitle)}</h3>${sv.ctaText ? `<p>${esc(sv.ctaText)}</p>` : ''}<div class="sp"></div>${sv.pill ? `<a class="pbtn" href="#devis">${esc(sv.pill)}</a>` : ''}</article>` : ''}
+      </div></div>`;
+  }
+
+  /* ---------------- home: how it works ---------------- */
   function renderHow() {
     const el = $('#fonctionnement'); if (!el) return;
-    const h = L().how || {};
-    el.innerHTML = head(h) + `<ol class="how-steps">${list(h.steps).map((s, i) => `<li><div class="how-n">${String(i + 1).padStart(2, '0')}</div><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol>`;
+    const h = L().how || {}, steps = list(h.steps);
+    el.innerHTML = `<div class="wrap">${head(h, true)}<ol class="how-steps" style="--n:${Math.max(1, steps.length)}">${steps.map((s, i) => `<li class="rv"><div class="how-n">${i + 1}</div><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol></div>`;
   }
 
   /* ---------------- home: volume calculator ---------------- */
@@ -152,10 +244,10 @@
     const el = $('#calculateur'); if (!el) return;
     const c = L().calc || {}, lb = c.labels || {};
     const dests = list(S().destinations);
-    el.innerHTML = head(c) + `<div class="calc-grid">
-      <div class="calc-rows">
+    el.innerHTML = `<div class="wrap">` + head(c) + `<div class="calc-grid">
+      <div class="calc-box calc-rows">
         <div class="calc-list"></div>
-        <button type="button" class="calc-add">${esc(lb.addRow)}</button>
+        <button type="button" class="calc-add">+ ${esc(String(lb.addRow || '').replace(/^\+\s*/, ''))}</button>
       </div>
       <aside class="calc-res" aria-live="polite">
         <div><div class="k">${esc(lb.total)}</div><div class="calc-vol"><span class="cv">0</span><small>m³</small></div></div>
@@ -165,7 +257,7 @@
         <div class="bars"></div>
         <a class="pbtn" href="#devis" data-calc-cta>${esc(lb.cta)}</a>
         <p class="calc-note">${esc(lb.disclaimer)}</p>
-      </aside></div>`;
+      </aside></div></div>`;
     const sel = $('.calc-dest', el); if (sel) { sel.value = String(Math.min(calcState.dest, dests.length - 1)); }
     drawCalcRows(); updateCalc();
   }
@@ -240,10 +332,10 @@
     const keep = {};
     const old = $('#qform');
     if (old) for (const e of old.elements) if (e.name) keep[e.name] = e.type === 'checkbox' ? e.checked : e.value;
-    el.innerHTML = `<div class="quote-grid">
+    el.innerHTML = `<div class="wrap"><div class="quote-grid">
       <div class="quote-side">${head(q)}
         ${waLink() ? `<a class="pbtn wa" href="${esc(waLink((L().ui || {}).whatsappMessage))}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a>` : ''}
-        ${phone ? `<p class="lead-p"><a href="${tel(phone.number)}" style="color:inherit">${esc(phone.number)}</a><br><small>${esc(nm(phone, 'label'))}</small></p>` : ''}
+        ${phone ? `<div class="qphone"><i>${icon('phone')}</i><div><a href="${tel(phone.number)}">${esc(phone.number)}</a><small>${esc(nm(phone, 'label'))}</small></div></div>` : ''}
       </div>
       <form class="qform" id="qform" novalidate>
         <label class="fld"><span>${esc(lb.name)} *</span><input name="name" autocomplete="name" required></label>
@@ -263,7 +355,7 @@
         </div>
         <p class="qmsg full" role="status" aria-live="polite"></p>
         <p class="qpriv full">${esc(lb.privacy)} <a href="mentions-legales.html">${esc((L().footer || {}).legalLink || '')}</a></p>
-      </form></div>`;
+      </form></div></div>`;
     const f = $('#qform');
     for (const [k, v] of Object.entries(keep)) { const e = f.elements[k]; if (!e) continue; if (e.type === 'checkbox') e.checked = v; else e.value = v; }
   }
@@ -343,45 +435,39 @@
   function renderFaq() {
     const el = $('#faq'); if (!el) return;
     const f = L().faq || {};
-    el.innerHTML = `<div class="faq-grid"><div>${head(f)}</div><div class="faq-list">${list(f.items).map(it => `<details><summary>${esc(it.q)}</summary><p>${esc(it.a)}</p></details>`).join('')}</div></div>`;
+    el.innerHTML = `<div class="wrap"><div class="faq-grid"><div>${head(f)}</div><div class="faq-list">${list(f.items).map((it, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(it.q)}</summary><p>${esc(it.a)}</p></details>`).join('')}</div></div></div>`;
   }
 
   /* ---------------- home: contact ---------------- */
   function renderContact() {
     const el = $('#contact'); if (!el) return;
     const k = L().contact || {}, c = S().contact || {};
-    el.innerHTML = `<div class="contact-in">${head(k)}
+    const wa = waLink((L().ui || {}).whatsappMessage);
+    el.innerHTML = `<div class="wrap">${head(k)}
       <div class="contact-cards">
-        ${c.address ? `<div class="ccard"><div class="k">${esc(k.addressLabel)}</div><p>${esc(c.address)}</p>${c.mapsUrl ? `<a class="lnk" href="${esc(safeUrl(c.mapsUrl))}" target="_blank" rel="noopener">${esc(k.mapLink)} ↗</a>` : ''}</div>` : ''}
-        ${list(c.phones).length ? `<div class="ccard"><div class="k">${esc(k.phonesLabel)}</div>${list(c.phones).map(p => `<div class="cph"><a href="${tel(p.number)}">${esc(p.number)}</a><small>${esc(nm(p, 'label'))}</small></div>`).join('')}</div>` : ''}
-        <div class="ccard">
+        ${c.address ? `<div class="ccard rv"><div class="ci">${icon('pin')}</div><div class="k">${esc(k.addressLabel)}</div><p>${esc(c.address)}</p>${c.mapsUrl ? `<a class="lnk" href="${esc(safeUrl(c.mapsUrl))}" target="_blank" rel="noopener">${esc(k.mapLink)} ↗</a>` : ''}</div>` : ''}
+        ${list(c.phones).length ? `<div class="ccard rv"><div class="ci">${icon('phone')}</div><div class="k">${esc(k.phonesLabel)}</div>${list(c.phones).map(p => `<div class="cph"><a href="${tel(p.number)}">${esc(p.number)}</a><small>${esc(nm(p, 'label'))}</small></div>`).join('')}</div>` : ''}
+        <div class="ccard rv"><div class="ci">${icon('mail')}</div>
           ${c.email ? `<div class="k">${esc(k.emailLabel)}</div><a class="lnk" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}
-          ${list(c.social).length ? `<div class="k" style="margin-top:14px">${esc(k.socialLabel)}</div>${list(c.social).map(s => `<a class="lnk" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`).join('')}` : ''}
-          ${k.hours ? `<div class="k" style="margin-top:14px">${esc(k.hoursLabel)}</div><p>${esc(k.hours)}</p>` : ''}
+          ${list(c.social).length ? `<div class="gap"></div><div class="k">${esc(k.socialLabel)}</div>${list(c.social).map(s => `<a class="lnk" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`).join('')}` : ''}
+          ${k.hours ? `<div class="gap"></div><div class="k">${esc(k.hoursLabel)}</div><p>${esc(k.hours)}</p>` : ''}
         </div>
       </div>
       <div class="acts">
-        ${waLink() ? `<a class="pbtn wa" href="${esc(waLink((L().ui || {}).whatsappMessage))}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a>` : ''}
-        <a class="pbtn line" href="#devis">${esc((L().hero || {}).ctaPrimary || '')}</a>
+        ${wa ? `<a class="pbtn wa" href="${esc(wa)}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a>` : ''}
+        <a class="pbtn ghost" href="#devis">${esc((L().hero || {}).ctaPrimary || '')}</a>
       </div></div>`;
   }
 
   /* ---------------- sub-pages ---------------- */
-  function renderSubHeader() {
-    const h = $('.sh'); if (!h) return;
-    const nav = list(L().nav);
-    h.innerHTML = `<div class="sh-in"><a class="wm" href="index.html"></a>
-      <ul class="sh-nav">${nav.map(n => { const u = href(safeUrl(n.href)); const cur = (PAGE === 'about' && /a-propos\.html$/.test(u)); return `<li><a href="${esc(u)}"${cur ? ' aria-current="page"' : ''}>${esc(n.label)}</a></li>`; }).join('')}</ul>
-      <div class="lang-sw"></div><button type="button" class="menu-btn"></button></div>`;
-  }
   function renderAbout() {
     const el = $('#page'); if (!el || PAGE !== 'about') return;
     const a = L().about || {}, md = S().media || {}, photo = md.aboutPhoto || md.photo;
-    el.innerHTML = `<section class="page-hero"><p class="ov">${esc(a.overline)}</p><h1 class="ttl">${esc(a.title)}</h1><p class="lead-p">${esc(a.lede)}</p></section>
-      <div class="page-body">
-        ${photo ? `<div class="about-ph" role="img" aria-label="${esc(a.photoAlt)}" style="background-image:url('${esc(String(photo).replace(/'/g, '%27'))}')"></div>` : ''}
-        <div class="about-grid">${list(a.sections).map(s => `<section class="about-sec"><h2>${esc(s.title)}</h2>${list(s.paragraphs).map(p => `<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>
-        ${list(a.commitments).length ? `<section class="commit"><h2 class="ttl" style="font-size:clamp(32px,4vw,56px)">${esc(a.commitmentsTitle)}</h2><ul>${list(a.commitments).map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>` : ''}
+    el.innerHTML = `<section class="page-hero"><div class="wrap"><p class="ov">${esc(a.overline)}</p><h1 class="ttl">${esc(a.title)}</h1><p class="lead-p">${esc(a.lede)}</p></div></section>
+      <div class="page-body wrap">
+        ${photo ? `<div class="about-ph" role="img" aria-label="${esc(a.photoAlt)}"><div style="background-image:url('${esc(String(photo).replace(/'/g, '%27'))}')"></div></div>` : ''}
+        <div class="about-grid">${list(a.sections).map(s => `<section class="about-sec rv"><h2>${esc(s.title)}</h2>${list(s.paragraphs).map(p => `<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>
+        ${list(a.commitments).length ? `<section class="commit"><h2 class="ttl">${esc(a.commitmentsTitle)}</h2><ul>${list(a.commitments).map(c => `<li class="rv">${esc(c)}</li>`).join('')}</ul></section>` : ''}
         <section class="cta-box"><div><h2>${esc(a.ctaTitle)}</h2><p>${esc(a.ctaText)}</p></div>
           <div class="acts"><a class="pbtn" href="index.html#devis">${esc(a.ctaButton)}</a>${waLink() ? `<a class="pbtn wa" href="${esc(waLink((L().ui || {}).whatsappMessage))}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a>` : ''}</div></section>
       </div>`;
@@ -389,8 +475,8 @@
   function renderLegal() {
     const el = $('#page'); if (!el || PAGE !== 'legal') return;
     const g = L().legal || {};
-    el.innerHTML = `<section class="page-hero"><p class="ov">${esc(g.overline)}</p><h1 class="ttl">${esc(g.title)}</h1>${g.updated ? `<p class="legal-upd">${esc(g.updated)}</p>` : ''}</section>
-      <div class="page-body"><div class="legal-wrap">${list(g.sections).map(s => `<section class="legal-sec"><h2>${esc(s.title)}</h2>${list(s.paragraphs).map(p => `<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div></div>`;
+    el.innerHTML = `<section class="page-hero"><div class="wrap"><p class="ov">${esc(g.overline)}</p><h1 class="ttl">${esc(g.title)}</h1>${g.updated ? `<p class="legal-upd">${esc(g.updated)}</p>` : ''}</div></section>
+      <div class="page-body wrap"><div class="legal-wrap">${list(g.sections).map(s => `<section class="legal-sec"><h2>${esc(s.title)}</h2>${list(s.paragraphs).map(p => `<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div></div>`;
   }
 
   /* ---------------- structured data (search engines) ---------------- */
@@ -448,7 +534,7 @@
     if ($('.cookie')) return;
     const ui = L().ui || {};
     const b = D.createElement('div'); b.className = 'cookie'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite');
-    b.innerHTML = `<p>${esc(ui.cookieText)} <a href="mentions-legales.html" style="color:#a9bcff">${esc((L().footer || {}).legalLink || '')}</a></p><div><button type="button" class="ok">${esc(ui.cookieAccept)}</button><button type="button" class="no">${esc(ui.cookieRefuse)}</button></div>`;
+    b.innerHTML = `<p>${esc(ui.cookieText)} <a href="mentions-legales.html">${esc((L().footer || {}).legalLink || '')}</a></p><div><button type="button" class="ok">${esc(ui.cookieAccept)}</button><button type="button" class="no">${esc(ui.cookieRefuse)}</button></div>`;
     b.addEventListener('click', e => {
       if (e.target.closest('.ok')) { store.set('almou-consent', 'yes'); b.remove(); loadGa(id); }
       else if (e.target.closest('.no')) { store.set('almou-consent', 'no'); b.remove(); }
@@ -456,15 +542,33 @@
     D.body.appendChild(b);
   }
 
+  /* ---------------- reveal on scroll ---------------- */
+  let io = null;
+  function reveal() {
+    const els = $$('.rv:not(.in)');
+    if (!('IntersectionObserver' in window) || PREVIEW) { els.forEach(e => e.classList.add('in')); $$('.fig .n[data-to]').forEach(e => { e.dataset.done = 1; }); return; }
+    if (!io) io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const t = en.target; io.unobserve(t);
+      const sib = t.parentElement ? Array.from(t.parentElement.children).filter(x => x.classList.contains('rv')) : [];
+      t.style.transitionDelay = Math.min(5, Math.max(0, sib.indexOf(t))) * 70 + 'ms';
+      t.classList.add('in');
+      const n = t.querySelector('.n[data-to]'); if (n && !n.dataset.done) { n.dataset.done = 1; countUp(n); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    els.forEach(e => io.observe(e));
+  }
+
   /* ---------------- render everything ---------------- */
   function renderAll() {
     if (!content) return;
     renderMeta();
-    renderSubHeader();
+    renderHeader();
+    renderHero(); renderPresentation(); renderServices();
     renderHow(); renderCalc(); renderQuote(); renderFaq(); renderContact();
     renderAbout(); renderLegal();
     renderFooter(); renderMenu(); renderWhatsApp();
     renderBrand(); renderLangSwitches(); renderJsonLd();
+    reveal(); onScroll();
   }
 
   function emit() { D.dispatchEvent(new CustomEvent('almou:content', { detail: view() })); }
