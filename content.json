@@ -1,62 +1,942 @@
 {
-  "meta": {
-    "title": "KV Freight",
-    "description": "KV runs air, ocean, road and customs brokerage as one network under one accountable team."
-  },
-  "nav": {
-    "about": "About",
-    "services": "Services"
-  },
-  "hero": {
-    "overline": "One network",
-    "headline": ["Every leg", "of the", "route"],
-    "lede": "Air, ocean, road and customs brokerage, run as one network under one accountable team.",
-    "ctaPrimary": "Get a quote",
-    "ctaSecondary": "Our services"
-  },
-  "globe": {
-    "cities": [
-      { "name": "Rotterdam", "lat": 51.92, "lon": 4.48 },
-      { "name": "Lagos", "lat": 6.45, "lon": 3.39 },
-      { "name": "Santos", "lat": -23.96, "lon": -46.33 }
+  "settings": {
+    "brand": "Almou Cargo",
+    "siteUrl": "",
+    "contact": {
+      "email": "almoucargo@gmail.com",
+      "whatsapp": "+228 96 10 31 31",
+      "address": "Quartier Bè Souzamé, à côté de l’église des Témoins de Jéhovah, non loin de l’agence Olé Togo (sur le pavé menant au marché de Bè), Lomé, Togo",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=B%C3%A8%20Souzam%C3%A9%2C%20Lom%C3%A9%2C%20Togo",
+      "phones": [
+        {
+          "number": "+228 96 10 31 31",
+          "labelFr": "Lomé : arrivée des colis et tarifs CBM",
+          "labelEn": "Lomé: parcel arrivals and CBM rates"
+        },
+        {
+          "number": "+228 90 68 69 00",
+          "labelFr": "Lomé : bureau",
+          "labelEn": "Lomé: office"
+        },
+        {
+          "number": "+86 130 6088 9024",
+          "labelFr": "Chine : confirmation de réception à l’entrepôt",
+          "labelEn": "China: warehouse receipt confirmation"
+        }
+      ],
+      "social": [
+        {
+          "label": "Facebook · Almou Cargo",
+          "url": "https://www.facebook.com/ALMOUCARGO/"
+        },
+        {
+          "label": "Facebook · Almou-cargo Maritime",
+          "url": "https://www.facebook.com/p/Almou-cargo-Maritime-61567846139639/"
+        }
+      ]
+    },
+    "destinations": [
+      {
+        "nameFr": "Lomé (Togo)",
+        "nameEn": "Lomé (Togo)",
+        "maxDays": 45,
+        "pricePerCbm": 0
+      },
+      {
+        "nameFr": "Cotonou (Bénin)",
+        "nameEn": "Cotonou (Benin)",
+        "maxDays": 60,
+        "pricePerCbm": 0
+      }
     ],
-    "routes": [[0, 2], [0, 1], [1, 2]]
+    "calculator": {
+      "currency": "FCFA",
+      "minCbm": 0,
+      "containers": [
+        {
+          "name": "Conteneur 20'",
+          "cbm": 28
+        },
+        {
+          "name": "Conteneur 40'",
+          "cbm": 58
+        },
+        {
+          "name": "Conteneur 40' HC",
+          "cbm": 68
+        }
+      ]
+    },
+    "forms": {
+      "web3formsKey": "",
+      "formspreeUrl": ""
+    },
+    "analytics": {
+      "provider": "none",
+      "plausibleDomain": "",
+      "plausibleSrc": "https://plausible.io/js/script.js",
+      "umamiSrc": "",
+      "umamiWebsiteId": "",
+      "ga4Id": ""
+    },
+    "globe": {
+      "motion": "sway",
+      "startLon": 76,
+      "swayAmplitude": 7,
+      "swayPeriod": 36,
+      "speed": 2.4,
+      "cities": [
+        {
+          "nameFr": "Chine",
+          "nameEn": "China",
+          "lat": 23.13,
+          "lon": 113.26,
+          "label": "top"
+        },
+        {
+          "nameFr": "Lomé",
+          "nameEn": "Lomé",
+          "lat": 6.13,
+          "lon": 1.22,
+          "label": "bottom"
+        },
+        {
+          "nameFr": "Cotonou",
+          "nameEn": "Cotonou",
+          "lat": 6.37,
+          "lon": 2.39,
+          "label": "right"
+        }
+      ],
+      "routes": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    "media": {
+      "photo": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85",
+      "aboutPhoto": "",
+      "video1080": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4",
+      "video720": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4",
+      "poster": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+    }
   },
-  "stats": {
-    "photo": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85",
-    "photoAlt": "Top-down view of a container port",
-    "headline": ["We move", "freight.", "We own", "the outcome."],
-    "intro": [
-      "With every service under one roof, your supply chain moves the way your business demands.",
-      "From ocean to air, road to rail, we bring together global reach, local expertise and technology-driven solutions to keep your cargo moving."
+  "fr": {
+    "meta": {
+      "title": "Almou Cargo · Fret maritime Chine → Lomé et Cotonou",
+      "description": "Almou Cargo transporte vos marchandises par mer de la Chine vers Lomé (Togo) et Cotonou (Bénin), en groupage au mètre cube ou en conteneur complet."
+    },
+    "nav": [
+      {
+        "label": "Services",
+        "href": "#services"
+      },
+      {
+        "label": "Fonctionnement",
+        "href": "#fonctionnement"
+      },
+      {
+        "label": "Calculateur",
+        "href": "#calculateur"
+      },
+      {
+        "label": "Devis",
+        "href": "#devis"
+      },
+      {
+        "label": "FAQ",
+        "href": "#faq"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      },
+      {
+        "label": "À propos",
+        "href": "a-propos.html"
+      }
     ],
-    "linkServices": "Our services",
-    "linkNetwork": "Our network",
-    "items": [
-      { "value": "2500", "count": true, "decimals": 0, "prefix": "", "suffix": "+", "caption": "Shipments per month" },
-      { "value": "98.2", "count": true, "decimals": 1, "prefix": "", "suffix": "%", "caption": "On-time delivery rate" },
-      { "value": "8", "count": true, "decimals": 0, "prefix": "", "suffix": "+", "caption": "Years in operation" },
-      { "value": "60", "count": true, "decimals": 0, "prefix": "", "suffix": "+", "caption": "Countries on our network" },
-      { "value": "24/7", "count": false, "decimals": 0, "prefix": "", "suffix": "", "caption": "Live shipment tracking" }
-    ]
+    "ui": {
+      "menu": "Menu",
+      "close": "Fermer",
+      "whatsapp": "Écrivez-nous sur WhatsApp",
+      "whatsappMessage": "Bonjour Almou Cargo, j’ai une question sur un envoi depuis la Chine.",
+      "cookieText": "Nous utilisons des cookies de mesure d’audience pour améliorer le site.",
+      "cookieAccept": "Accepter",
+      "cookieRefuse": "Refuser",
+      "home": "Accueil"
+    },
+    "hero": {
+      "overline": "Fret maritime",
+      "headline": [
+        "De la Chine",
+        "à Lomé",
+        "et Cotonou"
+      ],
+      "lede": "Groupage au mètre cube ou conteneur complet : nous recevons vos marchandises en Chine et les acheminons par mer jusqu’à Lomé et Cotonou.",
+      "ctaPrimary": "Demander un devis",
+      "ctaSecondary": "Nos services"
+    },
+    "stats": {
+      "photoAlt": "Vue aérienne d’un port à conteneurs",
+      "headline": [
+        "Reçu en Chine.",
+        "Expédié par mer.",
+        "Récupéré à Lomé",
+        "et Cotonou."
+      ],
+      "intro": [
+        "Depuis 2023, Almou Cargo transporte les marchandises de ses clients de la Chine vers Lomé et Cotonou, par voie maritime.",
+        "Groupage au mètre cube ou conteneur complet, réception dans notre entrepôt en Chine et mise en relation avec des fournisseurs partenaires : un seul interlocuteur du départ à l’arrivée."
+      ],
+      "linkServices": "Nos services",
+      "linkNetwork": "Demander un devis",
+      "items": [
+        {
+          "value": "2023",
+          "count": false,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "caption": "Année de création"
+        },
+        {
+          "value": "45",
+          "count": true,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": " j",
+          "caption": "Délai maximum Chine → Lomé (indicatif)"
+        },
+        {
+          "value": "60",
+          "count": true,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": " j",
+          "caption": "Délai maximum Chine → Cotonou (indicatif)"
+        },
+        {
+          "value": "2",
+          "count": true,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "caption": "Ports de livraison : Lomé et Cotonou"
+        },
+        {
+          "value": "CBM",
+          "count": false,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "caption": "Groupage au mètre cube, ou conteneur complet"
+        }
+      ]
+    },
+    "services": {
+      "giant": "Nos services",
+      "headline": [
+        "Tout votre fret",
+        "de la Chine",
+        "au Togo et au Bénin."
+      ],
+      "paragraphs": [
+        "Une seule ligne, que nous connaissons bien : la Chine vers Lomé et Cotonou, par voie maritime.",
+        "De la réception de vos colis en Chine jusqu’à leur arrivée, vous gardez le même interlocuteur."
+      ],
+      "cards": [
+        {
+          "icon": "box",
+          "title": [
+            "Groupage",
+            "maritime (CBM)"
+          ],
+          "body": "Vous payez uniquement le volume de vos marchandises, en mètres cubes, dans un conteneur partagé. Idéal pour les petites et moyennes quantités."
+        },
+        {
+          "icon": "ship",
+          "title": [
+            "Conteneur",
+            "complet"
+          ],
+          "body": "Un conteneur réservé à vos marchandises, de notre entrepôt en Chine jusqu’à Lomé ou Cotonou."
+        },
+        {
+          "icon": "warehouse",
+          "title": [
+            "Entrepôt",
+            "en Chine"
+          ],
+          "body": "Vos fournisseurs livrent à notre entrepôt. Notre équipe vous confirme la réception de vos colis avant l’expédition."
+        },
+        {
+          "icon": "globe",
+          "title": [
+            "Achat et",
+            "fournisseurs"
+          ],
+          "body": "Besoin d’acheter en Chine ? Nous vous mettons en relation avec des fournisseurs partenaires et passons vos commandes."
+        },
+        {
+          "icon": "clock",
+          "title": [
+            "Arrivée à Lomé",
+            "et Cotonou"
+          ],
+          "body": "Délais indicatifs : 45 jours maximum vers Lomé, 60 jours maximum vers Cotonou, reconfirmés avant chaque expédition."
+        }
+      ],
+      "pill": "Demander un devis"
+    },
+    "how": {
+      "overline": "Fonctionnement",
+      "title": "Comment ça marche",
+      "intro": "Cinq étapes, de votre demande de devis jusqu’au retrait de vos marchandises.",
+      "steps": [
+        {
+          "title": "Demandez un devis",
+          "body": "Indiquez vos marchandises, leur volume et la destination : Lomé ou Cotonou. Nous vous répondons avec un tarif."
+        },
+        {
+          "title": "Achetez ou faites livrer",
+          "body": "Vos fournisseurs livrent à notre entrepôt en Chine. Pas encore de fournisseur ? Nous vous mettons en relation."
+        },
+        {
+          "title": "Réception confirmée",
+          "body": "Notre équipe en Chine vous confirme l’arrivée de vos colis à l’entrepôt."
+        },
+        {
+          "title": "Expédition par mer",
+          "body": "Vos marchandises partent en groupage ou en conteneur complet, selon votre volume."
+        },
+        {
+          "title": "Retrait à l’arrivée",
+          "body": "Nous vous prévenons à l’arrivée à Lomé ou Cotonou. Comptez jusqu’à 45 jours vers Lomé et 60 jours vers Cotonou."
+        }
+      ]
+    },
+    "calc": {
+      "overline": "Calculateur",
+      "title": "Calculez votre volume",
+      "intro": "Saisissez les dimensions de vos colis : nous calculons le volume total en mètres cubes (CBM) et, si un tarif est indiqué, une estimation du fret.",
+      "labels": {
+        "length": "Longueur (cm)",
+        "width": "Largeur (cm)",
+        "height": "Hauteur (cm)",
+        "qty": "Quantité",
+        "addRow": "+ Ajouter un type de colis",
+        "remove": "Retirer",
+        "total": "Volume total",
+        "destination": "Destination",
+        "estimate": "Estimation du fret",
+        "priceOnRequest": "Tarif au m³ communiqué sur demande",
+        "groupageHint": "Ce volume convient au groupage : vous ne payez que l’espace occupé.",
+        "containerHint": "Volume important : demandez-nous aussi un prix en conteneur complet pour comparer.",
+        "fill": "Remplissage d’un",
+        "cta": "Demander un devis pour ce volume",
+        "disclaimer": "Estimation indicative. Le tarif définitif est confirmé dans votre devis."
+      }
+    },
+    "quote": {
+      "overline": "Devis gratuit",
+      "title": "Demandez votre devis",
+      "intro": "Décrivez votre envoi : nous vous répondons rapidement avec un tarif. Le bouton WhatsApp ouvre la conversation avec votre demande déjà rédigée.",
+      "labels": {
+        "name": "Nom complet",
+        "phone": "Téléphone / WhatsApp",
+        "email": "E-mail (facultatif)",
+        "destination": "Destination",
+        "mode": "Formule",
+        "modeOptions": [
+          "Groupage (CBM)",
+          "Conteneur 20'",
+          "Conteneur 40'",
+          "Je ne sais pas encore"
+        ],
+        "goods": "Type de marchandises",
+        "volume": "Volume estimé (m³)",
+        "weight": "Poids estimé (kg)",
+        "sourcing": "J’ai besoin d’aide pour acheter auprès d’un fournisseur en Chine",
+        "date": "Date d’expédition souhaitée",
+        "message": "Précisions",
+        "required": "Merci de remplir ce champ.",
+        "sendWhatsapp": "Envoyer sur WhatsApp",
+        "sendEmail": "Envoyer par e-mail",
+        "sending": "Envoi…",
+        "success": "Merci ! Votre demande a bien été envoyée. Nous vous répondons rapidement.",
+        "error": "L’envoi a échoué. Réessayez, ou écrivez-nous sur WhatsApp.",
+        "privacy": "Vos informations servent uniquement à répondre à votre demande.",
+        "waIntro": "Bonjour Almou Cargo, je souhaite un devis :",
+        "yes": "Oui"
+      }
+    },
+    "faq": {
+      "overline": "FAQ",
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "q": "Quels sont les délais de livraison ?",
+          "a": "À titre indicatif, comptez jusqu’à 45 jours vers Lomé et jusqu’à 60 jours vers Cotonou. Les délais sont reconfirmés avant chaque expédition."
+        },
+        {
+          "q": "Qu’est-ce que le groupage (CBM) ?",
+          "a": "CBM signifie « cubic meter », le mètre cube. En groupage, vos marchandises partagent un conteneur avec celles d’autres clients et vous payez selon le volume qu’elles occupent."
+        },
+        {
+          "q": "Comment calculer le volume de mes colis ?",
+          "a": "Multipliez la longueur, la largeur et la hauteur de chaque colis en mètres, puis additionnez. Exemple : un carton de 50 × 40 × 30 cm fait 0,06 m³. Notre calculateur le fait pour vous."
+        },
+        {
+          "q": "Groupage ou conteneur complet : que choisir ?",
+          "a": "Le groupage convient aux petits et moyens volumes. Pour un gros volume, un conteneur complet peut devenir plus intéressant : demandez-nous un devis pour comparer les deux."
+        },
+        {
+          "q": "Où mes fournisseurs doivent-ils livrer en Chine ?",
+          "a": "À notre entrepôt en Chine, dont nous vous communiquons l’adresse. Notre équipe en Chine confirme ensuite la réception de vos colis (+86 130 6088 9024)."
+        },
+        {
+          "q": "Pouvez-vous acheter pour moi en Chine ?",
+          "a": "Oui. Nous vous mettons en relation avec des fournisseurs partenaires et pouvons passer vos commandes."
+        },
+        {
+          "q": "Où récupérer mes marchandises à Lomé ?",
+          "a": "À notre agence du quartier Bè Souzamé, à côté de l’église des Témoins de Jéhovah, non loin de l’agence Olé Togo, sur le pavé menant au marché de Bè."
+        },
+        {
+          "q": "Comment connaître vos tarifs ?",
+          "a": "Les tarifs au mètre cube sont communiqués au +228 96 10 31 31, sur WhatsApp ou via le formulaire de devis."
+        }
+      ]
+    },
+    "contact": {
+      "overline": "Contact",
+      "title": "Parlons de votre envoi",
+      "intro": "Une question, un devis, l’arrivée d’un colis : appelez-nous, écrivez-nous sur WhatsApp ou passez à l’agence.",
+      "addressLabel": "Agence de Lomé",
+      "mapLink": "Ouvrir dans Google Maps",
+      "phonesLabel": "Téléphones",
+      "emailLabel": "E-mail",
+      "socialLabel": "Réseaux sociaux",
+      "hoursLabel": "Horaires",
+      "hours": ""
+    },
+    "footer": {
+      "tagline": "Fret maritime de la Chine vers Lomé et Cotonou, en groupage ou en conteneur complet.",
+      "navTitle": "Navigation",
+      "contactTitle": "Contact",
+      "legalTitle": "Informations",
+      "aboutLink": "À propos",
+      "legalLink": "Mentions légales",
+      "rights": "Tous droits réservés."
+    },
+    "about": {
+      "meta": {
+        "title": "À propos · Almou Cargo",
+        "description": "Almou Cargo, société de fret et d’importation créée en 2023, spécialisée dans le transport maritime de la Chine vers Lomé et Cotonou."
+      },
+      "overline": "À propos",
+      "title": "Almou Cargo",
+      "lede": "Société de fret et d’importation créée en 2023, spécialisée dans le transport maritime de marchandises de la Chine vers Lomé (Togo) et Cotonou (Bénin).",
+      "photoAlt": "Port à conteneurs",
+      "sections": [
+        {
+          "title": "Notre histoire",
+          "paragraphs": [
+            "Almou Cargo est née en 2023 d’un constat simple : importer depuis la Chine doit être accessible, que l’on expédie quelques cartons ou un conteneur entier.",
+            "Nous nous concentrons sur une seule ligne, la Chine vers Lomé et Cotonou, par voie maritime, pour la maîtriser de bout en bout."
+          ]
+        },
+        {
+          "title": "Ce que nous faisons",
+          "paragraphs": [
+            "Nous transportons vos marchandises en groupage, où vous payez au mètre cube, ou en conteneur complet.",
+            "Nous recevons vos colis dans notre entrepôt en Chine et vous confirmons leur réception. Si vous n’avez pas encore de fournisseur, nous vous mettons en relation avec des fournisseurs partenaires et passons vos commandes."
+          ]
+        }
+      ],
+      "commitmentsTitle": "Nos engagements",
+      "commitments": [
+        "Des délais annoncés clairement et reconfirmés avant chaque expédition.",
+        "Une confirmation de réception de vos colis à l’entrepôt en Chine.",
+        "Un contact à Lomé pour l’arrivée de vos colis et les tarifs.",
+        "Une formule adaptée à votre volume : groupage ou conteneur complet."
+      ],
+      "ctaTitle": "Un envoi à préparer ?",
+      "ctaText": "Décrivez vos marchandises, nous vous répondons avec un tarif.",
+      "ctaButton": "Demander un devis"
+    },
+    "legal": {
+      "meta": {
+        "title": "Mentions légales · Almou Cargo",
+        "description": "Mentions légales et politique de confidentialité du site Almou Cargo."
+      },
+      "overline": "Informations légales",
+      "title": "Mentions légales",
+      "updated": "Dernière mise à jour : décembre 2026",
+      "sections": [
+        {
+          "title": "Éditeur du site",
+          "paragraphs": [
+            "Le site est édité par Almou Cargo, société de fret et d’importation.",
+            "Adresse : quartier Bè Souzamé, à côté de l’église des Témoins de Jéhovah, non loin de l’agence Olé Togo, Lomé, Togo.",
+            "Téléphone : +228 96 10 31 31 · E-mail : almoucargo@gmail.com",
+            "Forme juridique, numéro RCCM et NIF : [à compléter]",
+            "Directeur ou directrice de la publication : [à compléter]"
+          ]
+        },
+        {
+          "title": "Hébergement",
+          "paragraphs": [
+            "Le site est hébergé par GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis."
+          ]
+        },
+        {
+          "title": "Tarifs et délais",
+          "paragraphs": [
+            "Les délais affichés sur le site (45 jours maximum vers Lomé, 60 jours maximum vers Cotonou) sont indicatifs et reconfirmés avant chaque expédition. Les estimations du calculateur sont indicatives : seul le devis fait foi."
+          ]
+        },
+        {
+          "title": "Données personnelles",
+          "paragraphs": [
+            "Les informations saisies dans le formulaire de devis (nom, téléphone, e-mail, détails de l’envoi) servent uniquement à répondre à votre demande. Elles ne sont ni vendues ni cédées à des tiers.",
+            "Si vous choisissez l’envoi par WhatsApp, votre demande est transmise via WhatsApp et soumise à ses propres conditions d’utilisation.",
+            "Conformément à la réglementation applicable en matière de protection des données personnelles, vous pouvez demander l’accès, la rectification ou la suppression de vos données en écrivant à almoucargo@gmail.com."
+          ]
+        },
+        {
+          "title": "Mesure d’audience",
+          "paragraphs": [
+            "Le site peut utiliser un outil de mesure d’audience afin de connaître sa fréquentation. Lorsque cet outil dépose des cookies, votre accord est demandé au préalable et vous pouvez le refuser."
+          ]
+        },
+        {
+          "title": "Propriété intellectuelle",
+          "paragraphs": [
+            "Les textes, visuels et éléments graphiques du site sont la propriété d’Almou Cargo ou utilisés avec autorisation. Toute reproduction sans accord préalable est interdite.",
+            "Fond de carte du globe : données Natural Earth (domaine public)."
+          ]
+        },
+        {
+          "title": "Liens externes",
+          "paragraphs": [
+            "Le site contient des liens vers d’autres sites, notamment Facebook, WhatsApp et Google Maps. Almou Cargo n’est pas responsable de leur contenu."
+          ]
+        }
+      ]
+    }
   },
-  "services": {
-    "giant": "Our services",
-    "headline": ["Everything your", "freight needs.", "Under one group."],
-    "paragraphs": [
-      "From air to sea, from customs clearance to the last mile, we bring decades of practice to every freight discipline.",
-      "One integrated network means one partner, one point of contact and full visibility from origin to destination."
+  "en": {
+    "meta": {
+      "title": "Almou Cargo · Sea freight China → Lomé and Cotonou",
+      "description": "Almou Cargo ships your goods by sea from China to Lomé (Togo) and Cotonou (Benin), by the cubic metre (LCL) or in a full container."
+    },
+    "nav": [
+      {
+        "label": "Services",
+        "href": "#services"
+      },
+      {
+        "label": "How it works",
+        "href": "#fonctionnement"
+      },
+      {
+        "label": "Calculator",
+        "href": "#calculateur"
+      },
+      {
+        "label": "Quote",
+        "href": "#devis"
+      },
+      {
+        "label": "FAQ",
+        "href": "#faq"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      },
+      {
+        "label": "About",
+        "href": "a-propos.html"
+      }
     ],
-    "cards": [
-      { "icon": "plane", "title": ["Air", "freight"], "body": "Express, priority and deferred options across global lanes, booked and tracked end to end." },
-      { "icon": "ship", "title": ["Ocean", "freight"], "body": "FCL and LCL sailings on every major trade lane, with carrier choice based on cost and transit time." },
-      { "icon": "customs", "title": ["Customs", "brokerage"], "body": "Licensed in-house brokers for classification, duties and inspections, so goods clear first time." },
-      { "icon": "warehouse", "title": ["Warehousing", "and 3PL"], "body": "Bonded and general storage, pick and pack, and distribution that plugs straight into transport." },
-      { "icon": "crane", "title": ["Project", "cargo"], "body": "Oversized and heavy-lift moves, engineered, permitted and escorted from factory to foundation." }
-    ],
-    "pill": "Our services",
-    "video1080": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4",
-    "video720": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4",
-    "poster": "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+    "ui": {
+      "menu": "Menu",
+      "close": "Close",
+      "whatsapp": "Message us on WhatsApp",
+      "whatsappMessage": "Hello Almou Cargo, I have a question about a shipment from China.",
+      "cookieText": "We use audience measurement cookies to improve the site.",
+      "cookieAccept": "Accept",
+      "cookieRefuse": "Decline",
+      "home": "Home"
+    },
+    "hero": {
+      "overline": "Sea freight",
+      "headline": [
+        "From China",
+        "to Lomé",
+        "and Cotonou"
+      ],
+      "lede": "By the cubic metre or in a full container: we receive your goods in China and ship them by sea to Lomé and Cotonou.",
+      "ctaPrimary": "Get a quote",
+      "ctaSecondary": "Our services"
+    },
+    "stats": {
+      "photoAlt": "Aerial view of a container port",
+      "headline": [
+        "Received in China.",
+        "Shipped by sea.",
+        "Collected in Lomé",
+        "and Cotonou."
+      ],
+      "intro": [
+        "Since 2023, Almou Cargo has shipped its customers’ goods by sea from China to Lomé and Cotonou.",
+        "Shared containers by the cubic metre or full containers, receipt at our warehouse in China and introductions to partner suppliers: one contact from departure to arrival."
+      ],
+      "linkServices": "Our services",
+      "linkNetwork": "Get a quote",
+      "items": [
+        {
+          "value": "2023",
+          "count": false,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "caption": "Year founded"
+        },
+        {
+          "value": "45",
+          "count": true,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": " d",
+          "caption": "Maximum transit China → Lomé (indicative)"
+        },
+        {
+          "value": "60",
+          "count": true,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": " d",
+          "caption": "Maximum transit China → Cotonou (indicative)"
+        },
+        {
+          "value": "2",
+          "count": true,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "caption": "Destination ports: Lomé and Cotonou"
+        },
+        {
+          "value": "CBM",
+          "count": false,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "caption": "Shared container by the cubic metre, or full container"
+        }
+      ]
+    },
+    "services": {
+      "giant": "Our services",
+      "headline": [
+        "All your freight",
+        "from China",
+        "to Togo and Benin."
+      ],
+      "paragraphs": [
+        "One route we know well: China to Lomé and Cotonou, by sea.",
+        "From receiving your parcels in China to their arrival, you keep the same contact."
+      ],
+      "cards": [
+        {
+          "icon": "box",
+          "title": [
+            "Shared",
+            "container (CBM)"
+          ],
+          "body": "You only pay for the volume your goods take up, in cubic metres, in a shared container. Ideal for small and medium quantities."
+        },
+        {
+          "icon": "ship",
+          "title": [
+            "Full",
+            "container"
+          ],
+          "body": "A container reserved for your goods, from our warehouse in China to Lomé or Cotonou."
+        },
+        {
+          "icon": "warehouse",
+          "title": [
+            "Warehouse",
+            "in China"
+          ],
+          "body": "Your suppliers deliver to our warehouse. Our team confirms receipt of your parcels before shipping."
+        },
+        {
+          "icon": "globe",
+          "title": [
+            "Buying and",
+            "suppliers"
+          ],
+          "body": "Need to buy in China? We introduce you to partner suppliers and place your orders."
+        },
+        {
+          "icon": "clock",
+          "title": [
+            "Arrival in Lomé",
+            "and Cotonou"
+          ],
+          "body": "Indicative transit: up to 45 days to Lomé and up to 60 days to Cotonou, reconfirmed before every shipment."
+        }
+      ],
+      "pill": "Get a quote"
+    },
+    "how": {
+      "overline": "How it works",
+      "title": "How it works",
+      "intro": "Five steps, from your quote request to collecting your goods.",
+      "steps": [
+        {
+          "title": "Request a quote",
+          "body": "Tell us about your goods, their volume and the destination: Lomé or Cotonou. We reply with a price."
+        },
+        {
+          "title": "Buy or have it delivered",
+          "body": "Your suppliers deliver to our warehouse in China. No supplier yet? We introduce you to one."
+        },
+        {
+          "title": "Receipt confirmed",
+          "body": "Our team in China confirms that your parcels have arrived at the warehouse."
+        },
+        {
+          "title": "Shipped by sea",
+          "body": "Your goods leave in a shared container or a full container, depending on volume."
+        },
+        {
+          "title": "Collect on arrival",
+          "body": "We let you know when your goods reach Lomé or Cotonou. Allow up to 45 days to Lomé and 60 days to Cotonou."
+        }
+      ]
+    },
+    "calc": {
+      "overline": "Calculator",
+      "title": "Work out your volume",
+      "intro": "Enter your parcel sizes: we work out the total volume in cubic metres (CBM) and, when a rate is set, an estimate of the freight cost.",
+      "labels": {
+        "length": "Length (cm)",
+        "width": "Width (cm)",
+        "height": "Height (cm)",
+        "qty": "Quantity",
+        "addRow": "+ Add a parcel type",
+        "remove": "Remove",
+        "total": "Total volume",
+        "destination": "Destination",
+        "estimate": "Freight estimate",
+        "priceOnRequest": "Rate per m³ available on request",
+        "groupageHint": "This volume suits a shared container: you only pay for the space you use.",
+        "containerHint": "Large volume: ask us for a full-container price as well, to compare.",
+        "fill": "Fill of a",
+        "cta": "Get a quote for this volume",
+        "disclaimer": "Indicative estimate. The final price is confirmed in your quote."
+      }
+    },
+    "quote": {
+      "overline": "Free quote",
+      "title": "Request a quote",
+      "intro": "Describe your shipment and we will reply quickly with a price. The WhatsApp button opens the chat with your request already written.",
+      "labels": {
+        "name": "Full name",
+        "phone": "Phone / WhatsApp",
+        "email": "Email (optional)",
+        "destination": "Destination",
+        "mode": "Service",
+        "modeOptions": [
+          "Shared container (CBM)",
+          "20' container",
+          "40' container",
+          "Not sure yet"
+        ],
+        "goods": "Type of goods",
+        "volume": "Estimated volume (m³)",
+        "weight": "Estimated weight (kg)",
+        "sourcing": "I need help buying from a supplier in China",
+        "date": "Preferred shipping date",
+        "message": "Details",
+        "required": "Please fill in this field.",
+        "sendWhatsapp": "Send on WhatsApp",
+        "sendEmail": "Send by email",
+        "sending": "Sending…",
+        "success": "Thank you! Your request has been sent. We will reply shortly.",
+        "error": "Sending failed. Please try again, or message us on WhatsApp.",
+        "privacy": "Your details are only used to answer your request.",
+        "waIntro": "Hello Almou Cargo, I would like a quote:",
+        "yes": "Yes"
+      }
+    },
+    "faq": {
+      "overline": "FAQ",
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "How long does shipping take?",
+          "a": "As a guide, allow up to 45 days to Lomé and up to 60 days to Cotonou. Transit times are reconfirmed before every shipment."
+        },
+        {
+          "q": "What is a shared container (CBM)?",
+          "a": "CBM stands for cubic metre. In a shared container, your goods travel with other customers’ goods and you pay for the volume they take up."
+        },
+        {
+          "q": "How do I work out the volume of my parcels?",
+          "a": "Multiply the length, width and height of each parcel in metres, then add them up. For example, a 50 × 40 × 30 cm box is 0.06 m³. Our calculator does it for you."
+        },
+        {
+          "q": "Shared or full container: which should I choose?",
+          "a": "A shared container suits small and medium volumes. For a large volume, a full container can work out better: ask us for a quote to compare both."
+        },
+        {
+          "q": "Where should my suppliers deliver in China?",
+          "a": "To our warehouse in China, whose address we send you. Our team in China then confirms receipt of your parcels (+86 130 6088 9024)."
+        },
+        {
+          "q": "Can you buy for me in China?",
+          "a": "Yes. We introduce you to partner suppliers and can place your orders."
+        },
+        {
+          "q": "Where do I collect my goods in Lomé?",
+          "a": "At our office in the Bè Souzamé neighbourhood, next to the Jehovah’s Witnesses church, near the Olé Togo agency, on the paved road to Bè market."
+        },
+        {
+          "q": "How do I find out your rates?",
+          "a": "Rates per cubic metre are available on +228 96 10 31 31, on WhatsApp or through the quote form."
+        }
+      ]
+    },
+    "contact": {
+      "overline": "Contact",
+      "title": "Let’s talk about your shipment",
+      "intro": "A question, a quote, a parcel arriving: call us, message us on WhatsApp or visit our office.",
+      "addressLabel": "Lomé office",
+      "mapLink": "Open in Google Maps",
+      "phonesLabel": "Phone",
+      "emailLabel": "Email",
+      "socialLabel": "Social media",
+      "hoursLabel": "Opening hours",
+      "hours": ""
+    },
+    "footer": {
+      "tagline": "Sea freight from China to Lomé and Cotonou, by the cubic metre or in a full container.",
+      "navTitle": "Navigation",
+      "contactTitle": "Contact",
+      "legalTitle": "Information",
+      "aboutLink": "About",
+      "legalLink": "Legal notice",
+      "rights": "All rights reserved."
+    },
+    "about": {
+      "meta": {
+        "title": "About · Almou Cargo",
+        "description": "Almou Cargo, a freight and import company founded in 2023, specialised in sea freight from China to Lomé and Cotonou."
+      },
+      "overline": "About",
+      "title": "Almou Cargo",
+      "lede": "A freight and import company founded in 2023, specialised in shipping goods by sea from China to Lomé (Togo) and Cotonou (Benin).",
+      "photoAlt": "Container port",
+      "sections": [
+        {
+          "title": "Our story",
+          "paragraphs": [
+            "Almou Cargo started in 2023 from a simple idea: importing from China should be within reach, whether you ship a few boxes or a whole container.",
+            "We focus on one route, China to Lomé and Cotonou by sea, so we can handle it from end to end."
+          ]
+        },
+        {
+          "title": "What we do",
+          "paragraphs": [
+            "We ship your goods in a shared container, where you pay by the cubic metre, or in a full container.",
+            "We receive your parcels at our warehouse in China and confirm their arrival. If you do not have a supplier yet, we introduce you to partner suppliers and place your orders."
+          ]
+        }
+      ],
+      "commitmentsTitle": "Our commitments",
+      "commitments": [
+        "Clear transit times, reconfirmed before every shipment.",
+        "Confirmation when your parcels reach our warehouse in China.",
+        "A contact in Lomé for parcel arrivals and rates.",
+        "A service that fits your volume: shared or full container."
+      ],
+      "ctaTitle": "Got a shipment to prepare?",
+      "ctaText": "Tell us about your goods and we will reply with a price.",
+      "ctaButton": "Get a quote"
+    },
+    "legal": {
+      "meta": {
+        "title": "Legal notice · Almou Cargo",
+        "description": "Legal notice and privacy policy of the Almou Cargo website."
+      },
+      "overline": "Legal information",
+      "title": "Legal notice",
+      "updated": "Last updated: December 2026",
+      "sections": [
+        {
+          "title": "Publisher",
+          "paragraphs": [
+            "This website is published by Almou Cargo, a freight and import company.",
+            "Address: Bè Souzamé neighbourhood, next to the Jehovah’s Witnesses church, near the Olé Togo agency, Lomé, Togo.",
+            "Phone: +228 96 10 31 31 · Email: almoucargo@gmail.com",
+            "Legal form, RCCM and tax numbers: [to be completed]",
+            "Publication director: [to be completed]"
+          ]
+        },
+        {
+          "title": "Hosting",
+          "paragraphs": [
+            "The website is hosted by GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States."
+          ]
+        },
+        {
+          "title": "Rates and transit times",
+          "paragraphs": [
+            "Transit times shown on the site (up to 45 days to Lomé, up to 60 days to Cotonou) are indicative and reconfirmed before every shipment. Calculator estimates are indicative: only the quote is binding."
+          ]
+        },
+        {
+          "title": "Personal data",
+          "paragraphs": [
+            "Information entered in the quote form (name, phone, email, shipment details) is only used to answer your request. It is never sold or passed on to third parties.",
+            "If you choose to send by WhatsApp, your request goes through WhatsApp and is subject to its own terms.",
+            "In line with the applicable data protection rules, you can ask to access, correct or delete your data by writing to almoucargo@gmail.com."
+          ]
+        },
+        {
+          "title": "Audience measurement",
+          "paragraphs": [
+            "The site may use an audience measurement tool to understand its traffic. When this tool sets cookies, your consent is asked first and you can decline."
+          ]
+        },
+        {
+          "title": "Intellectual property",
+          "paragraphs": [
+            "The texts, images and graphics on this site belong to Almou Cargo or are used with permission. Reproduction without prior consent is prohibited.",
+            "Globe map data: Natural Earth (public domain)."
+          ]
+        },
+        {
+          "title": "External links",
+          "paragraphs": [
+            "The site links to other sites, including Facebook, WhatsApp and Google Maps. Almou Cargo is not responsible for their content."
+          ]
+        }
+      ]
+    }
   }
 }
